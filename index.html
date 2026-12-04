@@ -1,0 +1,1223 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Waagen-Lernpfad</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* Geführte Version des Waagen-Labors für den PC-Raum. Stil wie Forscherheft / Gleichungs-Werkstatt (nur hell).
+   Layout: links Stationsliste + "Meine Regeln", rechts Auftrag der Station und darunter die Waage mit Werkzeugen. */
+:root{
+  --paper:#f3f5f8; --card:#ffffff; --ink:#1d2430; --muted:#4b5563; --line:#c5ccd6; --grid:#d3d9e2;
+  --slate:#1e293b; --slate2:#334155; --soft:#eef1f5;
+  --accent:var(--lv); --accent-ink:#ffffff;
+  --lv:#1a4a99; --lvsoft:#e4edfb;
+  --brass:#b5862a; --brass-hi:#e2bd62; --wood:#8a5a34;
+  --kraft:#d2a066; --kraft-dark:#8c5f2f; --iron:#37414d; --iron-hi:#7b8794;
+  --ok:#156443; --ok-soft:#e0f3e9; --bad:#932f1c; --bad-soft:#fbe6e1; --warn:#8a5a00; --warn-soft:#fff7e6;
+  --f-display:Fredoka, Nunito, "Segoe UI", sans-serif;
+  --f-body:Nunito, "Segoe UI", Arial, sans-serif;
+  color-scheme:light;
+}
+[data-lv="1"]{--tbg:#e4edfb;--tfg:#1a4a99}
+[data-lv="2"]{--tbg:#e0f3e9;--tfg:#156443}
+[data-lv="3"]{--tbg:#fbe6e1;--tfg:#932f1c}
+[data-lv="4"]{--tbg:#ece6f8;--tfg:#5a3696}
+.main[data-lv]{--lv:var(--tfg);--lvsoft:var(--tbg)}
+[hidden]{display:none!important}
+
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.45}
+.wrap{max-width:1340px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--f-display);font-weight:600;margin:0;text-wrap:balance}
+h2{font-size:1.15rem}
+p{margin:0}
+.hero{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;background:var(--slate);color:#fff;border-radius:16px;padding:22px 24px}
+.hero .eyebrow{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#cbd5e1}
+.hero h1{font-size:clamp(2rem,6vw,2.75rem);line-height:1.05;margin:4px 0 6px}
+.hero p{color:#e2e8f0;max-width:64ch}
+.hero .side{display:flex;flex-direction:column;align-items:flex-end;gap:10px;flex:none}
+.hero svg{width:74px;height:74px}
+.stat{font-size:.9rem;font-weight:700;color:#e2e8f0;font-variant-numeric:tabular-nums;background:rgba(255,255,255,.12);border-radius:99px;padding:4px 12px;white-space:nowrap}
+.stat b{color:#fff}
+@media (max-width:560px){.hero{flex-direction:column}.hero .side{flex-direction:row;align-items:center}.hero svg{display:none}}
+
+/* Pfad-Layout */
+.path{display:grid;grid-template-columns:270px minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:1000px){.path{grid-template-columns:minmax(0,1fr)}}
+.aside{display:flex;flex-direction:column;gap:14px;min-width:0}
+.stations{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+@media (max-width:1000px){.stations{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
+.st{font:inherit;width:100%;text-align:left;cursor:pointer;display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:8px 10px;color:var(--ink)}
+.st .num{flex:0 0 30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--f-display);font-weight:600;background:var(--tbg);color:var(--tfg)}
+.st .tx{display:flex;flex-direction:column;min-width:0}
+.st .tx b{font-family:var(--f-display);font-weight:600;font-size:1rem;line-height:1.2}
+.st .tx small{font-size:.78rem;font-weight:700;color:var(--muted)}
+.st[aria-current="step"]{border-color:var(--tfg);box-shadow:inset 4px 0 0 var(--tfg);background:var(--tbg)}
+.st.done .num{background:var(--ok);color:#fff}
+.st[disabled]{cursor:not-allowed;opacity:.5;background:var(--soft)}
+.st[disabled] .num{background:#dfe4ea;color:var(--muted)}
+.sbox{background:var(--card);border:1.5px solid var(--slate2);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.rules{display:flex;flex-direction:column;gap:10px}
+.rule{background:var(--soft);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;font-size:.92rem}
+.rule b{font-family:var(--f-display);font-weight:600;font-size:1rem}
+.m{font-family:var(--f-display);font-weight:500;font-size:1.08rem;font-variant-numeric:tabular-nums}
+.m .o{color:var(--bad);font-weight:600}
+details.teach{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:.92rem}
+details.teach summary{cursor:pointer;font-weight:800;color:var(--slate2)}
+
+.main{display:flex;flex-direction:column;gap:18px;min-width:0}
+.mission{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:12px;box-shadow:inset 0 5px 0 var(--lv)}
+.mhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.mhead .k{font-size:11.5px;font-weight:800;color:var(--lv);letter-spacing:.05em;text-transform:uppercase}
+.mhead h2{color:var(--lv);font-size:1.6rem}
+.lvl{font-weight:800;font-size:.85rem;color:var(--lv);background:var(--lvsoft);border-radius:99px;padding:4px 12px;white-space:nowrap}
+.intro{font-size:1.05rem;max-width:80ch}
+.goals{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.goals li{display:flex;gap:10px;align-items:flex-start;font-weight:700}
+.goals .ck{flex:0 0 24px;height:24px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:.85rem;color:#fff;margin-top:1px}
+.goals li.met .ck{background:var(--ok);border-color:var(--ok)}
+.goals li.met span.t{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(75,85,99,.5)}
+.goals .cnt{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--lv);white-space:nowrap}
+.question{background:var(--lvsoft);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.question .q{font-family:var(--f-display);font-weight:600;font-size:1.15rem}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{font:inherit;text-align:left;cursor:pointer;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;font-weight:700;color:var(--ink)}
+.opt:hover{border-color:var(--lv)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.newrule{background:var(--ok-soft);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.newrule .k{font-size:11.5px;font-weight:800;color:var(--ok);letter-spacing:.05em;text-transform:uppercase}
+.newrule b{font-family:var(--f-display);font-weight:600;font-size:1.15rem}
+.finish{background:var(--slate);color:#fff;border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:8px}
+.finish h2{font-size:1.6rem}
+.finish p{color:#e2e8f0}
+
+/* Waage & Werkzeuge (aus dem Waagen-Labor) */
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-areas:"stage proto" "stage tools";grid-template-rows:auto 1fr;gap:18px;align-items:start}
+.stage{grid-area:stage}
+.protoCard{grid-area:proto}
+.grid > .col{grid-area:tools}
+@media (max-width:1180px){.grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "proto" "tools";grid-template-rows:auto}}
+.card{background:var(--card);border:1.5px solid var(--slate2);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.col{display:flex;flex-direction:column;gap:18px;min-width:0}
+.sheet{background-color:#fff;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:19px 19px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;max-height:250px;overflow:auto}
+.protoCard .proto{min-width:max-content}
+.eqbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.eq{font-family:var(--f-display);font-weight:600;font-size:clamp(1.6rem,5vw,2.4rem);font-variant-numeric:tabular-nums}
+.eq .rel{display:inline-block;min-width:1.2em;text-align:center}
+.eq .rel.off{color:var(--bad)}
+.status{font-size:.9rem;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--ok-soft);color:var(--ok)}
+.status.off{background:var(--bad-soft);color:var(--bad)}
+.status.setup{background:var(--warn-soft);color:var(--warn)}
+.eqsetup{display:flex;flex-direction:column;gap:8px;flex:1 1 100%;min-width:0}
+.eqsetup label{font-weight:800}
+.eqrow{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
+.eqfield{display:flex;align-items:center;flex:1 1 200px;min-width:0;border:2px solid var(--lv);border-radius:10px;background:#fff;overflow:hidden}
+.eqfield .bar{font-family:var(--f-display);font-weight:600;color:var(--lv);font-size:1.6rem;padding:0 2px 0 12px}
+.eqfield input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font-family:var(--f-display);font-weight:600;font-size:clamp(1.4rem,4vw,2rem);padding:8px 12px;outline:none;font-variant-numeric:tabular-nums}
+.eqfield:focus-within{box-shadow:0 0 0 3px var(--lvsoft)}
+.keys{display:flex;flex-wrap:wrap;gap:5px}
+.keys .btn{min-width:42px;justify-content:center;font-family:var(--f-display);font-weight:600;font-size:1.05rem;padding:6px 8px}
+.setup .sidectl,.setup .lockable{opacity:.4;pointer-events:none;filter:grayscale(.6)}
+.setup #scale .item{cursor:default}
+
+svg#scale{width:100%;height:auto;display:block;user-select:none;-webkit-user-select:none}
+.wood{fill:var(--wood)} .post{fill:var(--brass)}
+.beamrect{fill:var(--brass);stroke:var(--brass-hi);stroke-width:1.5}
+.pivot{fill:var(--brass-hi);stroke:var(--wood);stroke-width:2}
+.needle{fill:var(--bad)}
+.dial{fill:none;stroke:var(--muted);stroke-width:1.5}
+.dialtick{stroke:var(--muted);stroke-width:1.5}
+.dialzero{stroke:var(--ok);stroke-width:3}
+.string{stroke:var(--muted);stroke-width:1.4}
+.tray{fill:var(--brass);stroke:var(--brass-hi);stroke-width:1}
+.hook{fill:var(--brass-hi)}
+.item{cursor:pointer;outline:none}
+.noside .item{cursor:default}
+.item:hover .box,.item:focus-visible .box,.item:hover .ball,.item:focus-visible .ball{stroke:var(--accent);stroke-width:3}
+.noside .item:hover .box{stroke:var(--kraft-dark);stroke-width:1.5}
+.noside .item:hover .ball{stroke:var(--iron);stroke-width:1}
+.box{fill:var(--kraft);stroke:var(--kraft-dark);stroke-width:1.5}
+.boxstr{stroke:var(--kraft-dark);stroke-width:1.2;opacity:.55}
+.boxtxt{fill:#2a1a08;font-family:var(--f-display);font-weight:600;font-size:15px;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.ball{fill:var(--iron);stroke:var(--iron);stroke-width:1}
+.ballhi{fill:var(--iron-hi);opacity:.55;pointer-events:none}
+
+.sidectl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sidectl > div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.sidectl .btn{justify-content:center}
+@media (max-width:520px){.sidectl{grid-template-columns:minmax(0,1fr)}}
+.btn{font:inherit;font-size:.92rem;font-weight:800;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:8px 11px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;line-height:1.1}
+.btn:hover{border-color:var(--accent)}
+.btn:focus-visible,.st:focus-visible,.opt:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--slate2);outline-offset:2px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.dark{background:var(--slate);border-color:var(--slate);color:#fff}
+.btn.small{font-size:.85rem;padding:6px 9px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.ico{display:inline-block;width:14px;height:14px;flex:none}
+.ico.box{border-radius:3px;background:var(--kraft);border:1.5px solid var(--kraft-dark)}
+.ico.ball{border-radius:50%;background:var(--iron)}
+.msg{margin:0;padding:10px 12px;border-radius:10px;background:var(--soft);min-height:2.9em}
+.msg.bad{background:var(--bad-soft)}
+.msg.ok{background:var(--ok-soft)}
+.msg.warn{background:var(--warn-soft);box-shadow:inset 0 0 0 1.5px #c98a12}
+.btnrow{display:flex;flex-wrap:wrap;gap:6px}
+.lbl{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:800}
+.hint{font-size:.88rem;color:var(--muted);margin:0}
+.tipp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+input[type=number]{font:inherit;width:4.5em;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+input.code{font:inherit;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;width:8em}
+.solved{border:0;background:var(--ok-soft)}
+.solved h2{font-size:1.4rem;color:var(--ok)}
+.probe{font-family:var(--f-display);font-weight:500;font-variant-numeric:tabular-nums;font-size:1.05rem}
+.proto{display:grid;grid-template-columns:auto auto auto 1fr;column-gap:8px;row-gap:4px;font-family:var(--f-display);font-weight:500;font-size:1.15rem;font-variant-numeric:tabular-nums}
+.proto .l{text-align:right}
+.proto .op{color:var(--lv);font-weight:600;padding-left:10px;white-space:nowrap}
+.proto .op.odd{color:var(--warn)}
+.proto .last{font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.92rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+
+.symgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+@media (max-width:1180px){.symgrid{grid-template-columns:minmax(0,1fr)}}
+.bigeq{font-family:var(--f-display);font-weight:600;font-size:clamp(1.8rem,5vw,2.8rem);font-variant-numeric:tabular-nums;overflow-x:auto;white-space:nowrap}
+.bigeq i,.proto i,.errrow i,.m i{font-style:italic}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:.72em;line-height:1.05;margin:0 .08em}
+.fr > span:first-child{border-bottom:1.5px solid currentColor;padding:0 .15em}
+.mcopts{flex-direction:row;flex-wrap:wrap}
+.mcopt{font-family:var(--f-display);font-weight:600;font-size:1.4rem;min-width:7em;text-align:center}
+.mcopt[disabled]{cursor:default}
+.selfbox{border:2px solid var(--lv);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--lvsoft)}
+.proto .sol{grid-column:1 / -1;font-weight:600;color:var(--ok);padding-top:4px}
+.errlist{display:flex;flex-direction:column;gap:4px;max-height:none}
+.errrow{font:inherit;display:grid;grid-template-columns:minmax(7em,auto) auto minmax(5em,auto) 1fr;gap:10px;align-items:center;text-align:left;font-family:var(--f-display);font-size:1.3rem;font-variant-numeric:tabular-nums;padding:6px 10px;border:1.5px solid transparent;border-radius:8px;background:rgba(255,255,255,.85);color:var(--ink);cursor:pointer}
+.errrow .l{text-align:right}
+.errrow .op{color:var(--lv);font-weight:600;padding-left:10px;white-space:nowrap}
+button.errrow:hover{border-color:var(--lv)}
+.errrow.first{cursor:default}
+.errrow.bad{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+.errrow.fine{border-color:var(--ok);background:var(--ok-soft)}
+.errrow[disabled]{cursor:default}
+@media (max-width:600px){.errrow{font-size:1.05rem;grid-template-columns:auto auto auto 1fr;gap:6px}}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <div class="eyebrow">Mathematik Klasse 8 · Gleichungen · PC-Raum</div>
+      <h1>Waagen-Lernpfad</h1>
+      <p>Arbeite die Stationen der Reihe nach durch. Zuerst lernst du an der Waage, wie man Gleichungen umformt. Danach übst du die Äquivalenzumformung ohne Waage, auch mit negativen Zahlen. Jede geschaffte Station schaltet die nächste frei.</p>
+    </div>
+    <div class="side">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M7 21h10M4 7h16"/><path d="M4 7l-2.5 6h5z"/><path d="M20 7l-2.5 6h5z"/></svg>
+      <div class="stat" id="stat"></div>
+    </div>
+  </header>
+
+  <div class="path">
+    <aside class="aside">
+      <nav aria-label="Stationen"><ol class="stations" id="stations"></ol></nav>
+      <div class="sbox">
+        <h2>Meine Regeln</h2>
+        <div class="rules" id="myRules"></div>
+      </div>
+      <details class="teach">
+        <summary>Für Lehrkräfte</summary>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+          <p>Mit dem Code werden alle Stationen freigeschaltet.</p>
+          <div class="btnrow"><input class="code" id="tCode" aria-label="Lehrkraft-Code" placeholder="Code" autocomplete="off"><button class="btn small" id="tCodeBtn">Freischalten</button></div>
+          <p class="hint" id="tMsg"></p>
+          <button class="btn small" id="resetBtn">Fortschritt zurücksetzen</button>
+        </div>
+      </details>
+    </aside>
+
+    <div class="main" id="main" data-lv="1">
+      <section class="mission" aria-live="polite">
+        <div class="mhead">
+          <div><div class="k" id="mKicker"></div><h2 id="mTitle"></h2></div>
+          <span class="lvl" id="mLevel"></span>
+        </div>
+        <p class="intro" id="mIntro"></p>
+        <ul class="goals" id="mGoals"></ul>
+        <div class="question" id="mQuestion" hidden>
+          <div class="q" id="qText"></div>
+          <div class="opts" id="qOpts"></div>
+          <p id="qFeedback"></p>
+        </div>
+        <div class="newrule" id="mRule" hidden>
+          <span class="k">Neue Regel für dein Heft</span>
+          <b id="ruleTitle"></b>
+          <div id="ruleText"></div>
+        </div>
+        <div class="btnrow"><button class="btn dark" id="mNext" hidden>Weiter zur nächsten Station →</button></div>
+      </section>
+
+      <section class="finish" id="finish" hidden>
+        <h2>Lernpfad geschafft!</h2>
+        <p>Du hast alle Stationen gelöst. Du weißt jetzt: Wenn du auf beiden Seiten einer Gleichung dasselbe rechnest, bleibt sie im Gleichgewicht und die Lösung ändert sich nicht. Das nennt man <b>Äquivalenzumformung</b>.</p>
+        <p id="finishDate"></p>
+      </section>
+
+      <div class="grid" id="grid">
+        <section class="card stage">
+          <div class="eqbar">
+            <div class="eq" id="eq" aria-live="polite"></div>
+            <div class="eqsetup" id="eqSetup" hidden>
+              <label for="eqIn">Welche Gleichung zeigt die Waage? Stelle sie auf.</label>
+              <div class="eqrow">
+                <div class="eqfield"><input id="eqIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="z. B. 2x + 3 = 9" aria-label="Gleichung der Waage"></div>
+                <button class="btn primary" id="eqCheck">Prüfen</button>
+              </div>
+              <div class="keys" id="eqKeys"></div>
+              <div class="btnrow"><button class="btn small" id="eqShow" hidden>Gleichung zeigen</button></div>
+            </div>
+            <span class="status" id="status"></span>
+          </div>
+          <svg id="scale" viewBox="0 0 600 372" role="img" aria-label="Balkenwaage">
+            <path class="wood" d="M220 366 L380 366 L362 346 L238 346 Z"/>
+            <rect class="post" x="293" y="66" width="14" height="282" rx="4"/>
+            <path class="dial" d="M268.3 15.7 A46 46 0 0 1 331.7 15.7"/>
+            <line class="dialzero" x1="300" y1="8" x2="300" y2="18"/>
+            <g id="ticks"></g>
+            <g id="panL"></g>
+            <g id="panR"></g>
+            <g id="beam">
+              <path class="needle" d="M296 60 L300 16 L304 60 Z"/>
+              <rect class="beamrect" x="92" y="54" width="416" height="12" rx="6"/>
+            </g>
+            <circle class="pivot" cx="300" cy="60" r="9"/>
+          </svg>
+          <div class="sidectl" id="sideCtl">
+            <div>
+              <button class="btn small" data-add="L" data-kind="w"><span class="ico ball"></span>+ Kugel links</button>
+              <button class="btn small" data-add="L" data-kind="x"><span class="ico box"></span>+ Päckchen links</button>
+              <button class="btn small" data-rem="L" data-kind="w"><span class="ico ball"></span>− Kugel links</button>
+              <button class="btn small" data-rem="L" data-kind="x"><span class="ico box"></span>− Päckchen links</button>
+            </div>
+            <div>
+              <button class="btn small" data-add="R" data-kind="w"><span class="ico ball"></span>+ Kugel rechts</button>
+              <button class="btn small" data-add="R" data-kind="x"><span class="ico box"></span>+ Päckchen rechts</button>
+              <button class="btn small" data-rem="R" data-kind="w"><span class="ico ball"></span>− Kugel rechts</button>
+              <button class="btn small" data-rem="R" data-kind="x"><span class="ico box"></span>− Päckchen rechts</button>
+            </div>
+          </div>
+          <p class="msg" id="msg" aria-live="polite"></p>
+          <div class="legend">
+            <span><span class="ico box"></span>Päckchen = x (unbekannt)</span>
+            <span><span class="ico ball"></span>Kugel = 1</span>
+          </div>
+        </section>
+
+        <section class="card protoCard" id="protoCard">
+          <h2>Mein Rechenweg</h2>
+          <div class="sheet" id="protoSheet"><div class="proto" id="proto"></div></div>
+          <p class="hint">Jede Zeile ist ein Zustand, in dem die Waage im Gleichgewicht war. Rechts steht, was du auf beiden Seiten gemacht hast.</p>
+        </section>
+
+        <div class="col">
+          <section class="card lockable" id="bothCard">
+            <h2>Auf beiden Seiten gleichzeitig</h2>
+            <div class="btnrow">
+              <button class="btn" data-both="w" data-sign="-1"><span class="ico ball"></span>− 1 Kugel</button>
+              <button class="btn" data-both="x" data-sign="-1"><span class="ico box"></span>− 1 Päckchen</button>
+              <button class="btn" data-both="w" data-sign="1"><span class="ico ball"></span>+ 1 Kugel</button>
+              <button class="btn" data-both="x" data-sign="1"><span class="ico box"></span>+ 1 Päckchen</button>
+            </div>
+            <div id="divPart" style="display:flex;flex-direction:column;gap:8px">
+              <span class="lbl">Beide Seiten gerecht aufteilen in …</span>
+              <div class="btnrow" id="divRow"></div>
+              <p class="hint">Aufteilen heißt: Du behältst auf jeder Seite nur einen von gleich großen Teilen.</p>
+            </div>
+          </section>
+
+          <section class="card lockable" id="opsCard">
+            <h2>Umformung eingeben</h2>
+            <p class="hint">Schreibe, was auf <b>beiden</b> Seiten passieren soll: zum Beispiel −3, +2, −x, −2x, :3 oder ·2.</p>
+            <div class="eqrow">
+              <div class="eqfield"><span class="bar">|</span><input id="opIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="−3" aria-label="Umformung"></div>
+              <button class="btn primary" id="opGo">Umformen</button>
+            </div>
+            <div class="keys" id="opKeys"></div>
+          </section>
+
+          <section class="card" id="ctlCard">
+            <div class="btnrow">
+              <button class="btn lockable" id="undo">↶ Rückgängig</button>
+              <button class="btn lockable" id="hintBtn">Tipp</button>
+              <button class="btn" id="newBtn">Neue Aufgabe</button>
+            </div>
+            <div class="tipp" id="guessRow">
+              <label for="guess">Dein Tipp vorher: x =</label>
+              <input type="number" id="guess" min="0" max="99" placeholder="?">
+            </div>
+          </section>
+
+          <section class="card solved" id="solvedCard" hidden>
+            <h2 id="solvedTitle"></h2>
+            <p class="hint" id="solvedInfo" style="color:var(--ink)"></p>
+            <div class="btnrow">
+              <button class="btn" id="openBtn">Päckchen öffnen (Probe)</button>
+              <button class="btn primary" id="nextBtn">Nächste Aufgabe</button>
+            </div>
+            <p class="probe" id="probe" hidden></p>
+          </section>
+        </div>
+      </div>
+
+      <div class="symgrid" id="symWrap" hidden>
+        <section class="card">
+          <span class="lbl" id="symLbl">Löse die Gleichung</span>
+          <div class="bigeq" id="symEq" aria-live="polite"></div>
+          <div id="mcBox" class="mcbox">
+            <div class="opts mcopts" id="mcOpts"></div>
+          </div>
+          <div id="symBox" style="display:flex;flex-direction:column;gap:10px">
+            <div class="eqrow">
+              <div class="eqfield"><span class="bar">|</span><input id="symOp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="z. B. −5   +2x   :(−3)" aria-label="Umformung"></div>
+              <button class="btn primary" id="symGo">Umformen</button>
+            </div>
+            <div class="selfbox" id="selfBox" hidden>
+              <span class="lbl">Deine Umformung</span>
+              <div class="m" id="selfTask" style="font-size:1.3rem"></div>
+              <label for="selfIn"><b>Was kommt heraus?</b> Schreibe die neue Gleichung.</label>
+              <div class="eqrow">
+                <div class="eqfield"><input id="selfIn" autocomplete="off" spellcheck="false" placeholder="z. B. 3x = 12" aria-label="Neue Gleichung"></div>
+                <button class="btn dark" id="selfCheck">Prüfen</button>
+              </div>
+              <div class="btnrow"><button class="btn small" id="selfShow" hidden>Lösung zeigen</button><button class="btn small" id="selfCancel">Abbrechen</button></div>
+            </div>
+            <div class="keys" id="symKeys"></div>
+          </div>
+          <div id="errBox" style="display:flex;flex-direction:column;gap:10px">
+            <div class="sheet errlist" id="errList"></div>
+          </div>
+          <p class="msg" id="symMsg" aria-live="polite"></p>
+          <div class="btnrow">
+            <button class="btn" id="symHint">Tipp</button>
+            <button class="btn dark" id="symNext" hidden>Nächste Aufgabe</button>
+          </div>
+        </section>
+        <section class="card" id="symProtoCard">
+          <h2>Rechenweg</h2>
+          <div class="sheet"><div class="proto" id="symProto"></div></div>
+          <p class="hint">So sieht dein Rechenweg im Heft aus.</p>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+const MAX=24, TEACHER_CODE='waage8', KEY='waagen-lernpfad-v1';
+const $=id=>document.getElementById(id);
+const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const cp=o=>JSON.parse(JSON.stringify(o));
+
+/* ---------- Stationen ---------- */
+const ST=[
+ {id:'s1',lv:'1',title:'Die Waage kennenlernen',short:'Entdecken',level:'Einstieg',kind:'explore',setup:false,
+  intro:'Auf der Waage liegen Päckchen und Kugeln. Alle Päckchen sind gleich schwer, jede Kugel wiegt 1. Probiere die Knöpfe unter der Waage aus und beobachte, was passiert.',
+  tools:{side:1}, task:()=>({L:{x:1,w:2},R:{x:0,w:5},xval:3}),
+  goals:[['tipL','Bringe die Waage dazu, nach links zu kippen.'],['tipR','Bringe die Waage dazu, nach rechts zu kippen.'],['rebal','Bringe die Waage danach wieder ins Gleichgewicht.']],
+  question:{q:'Was bedeutet es, wenn die Waage im Gleichgewicht ist?',opts:['Links und rechts liegen gleich viele Dinge.','Links und rechts ist das Gewicht gleich groß.','Die Päckchen sind leer.'],ok:1,
+    why:'Genau! Im Gleichgewicht wiegen beide Seiten gleich viel. Darum kann man für eine Waage im Gleichgewicht ein Gleichheitszeichen schreiben.',
+    no:['Zähle nach: Links liegen 3 Dinge, rechts 5. Trotzdem war die Waage am Anfang im Gleichgewicht.','Dann würde die Waage nach rechts kippen. Probiere es aus!']}},
+ {id:'s2',lv:'1',title:'Die Waage als Gleichung',short:'Gleichung aufstellen',level:'Einstieg',kind:'read',setup:true,need:2,
+  intro:'Jede Waage im Gleichgewicht kannst du als Gleichung aufschreiben. Ein Päckchen schreibst du als <b>x</b>, drei Päckchen als <b>3x</b>. Die Kugeln zählst du als Zahl. Das Gleichheitszeichen steht für das Gleichgewicht.',
+  tools:{}, task:()=>gen(rnd(1,3)),
+  goals:[['eq','Stelle für 2 Waagen die passende Gleichung auf.']]},
+ {id:'s3',lv:'3',title:'Gleiches auf beiden Seiten',short:'Regel 1 entdecken',level:'Entdecken',kind:'guided',setup:true,
+  intro:'Dein Ziel: Ein Päckchen soll allein auf einer Seite liegen. Dann siehst du, wie schwer es ist. Aber die Waage muss dabei im Gleichgewicht bleiben!',
+  tools:{side:1,both:1,undo:1,hint:1}, task:()=>({L:{x:1,w:3},R:{x:0,w:7},xval:4}),
+  goals:[['oneSide','Nimm nur auf einer Seite eine Kugel weg. Was passiert?'],['bothW','Nimm mit „Auf beiden Seiten gleichzeitig“ eine Kugel weg. Was passiert jetzt?'],['solved','Bringe das Päckchen allein auf eine Seite.']],
+  question:{q:'Welche Regel hast du entdeckt?',opts:['Ich darf auf einer Seite Kugeln wegnehmen, so viele ich will.','Wenn ich auf beiden Seiten gleich viel wegnehme, bleibt die Waage im Gleichgewicht.','Die Waage bleibt immer im Gleichgewicht.'],ok:1,
+    why:'Richtig! Was du auf einer Seite machst, musst du auch auf der anderen Seite machen.',
+    no:['Dann kippt die Waage. Das hast du gerade ausprobiert.','Nein, sie kippt, wenn du nur eine Seite veränderst.']},
+  rule:{t:'Regel 1: Auf beiden Seiten gleich viel wegnehmen oder dazulegen',x:'Die Waage bleibt im Gleichgewicht, wenn du auf <b>beiden</b> Seiten gleich viele Kugeln wegnimmst oder dazulegst. In der Gleichung schreibst du das hinter einen Strich:<div class="m">x + 3 = 7 &nbsp;<span class="o">| −3</span><br>x = 4</div>'}},
+ {id:'s4',lv:'2',title:'Übung: Basis',short:'2 Aufgaben',level:'★ Basis',kind:'practice',setup:true,need:2,
+  intro:'Löse 2 Aufgaben. Stelle zuerst die Gleichung auf. Dann bringe das Päckchen allein auf eine Seite, ohne dass die Waage kippt.',
+  tools:{side:1,both:1,undo:1,hint:1,newTask:1}, task:()=>gen(1),
+  goals:[['solved','Löse 2 Aufgaben.']]},
+ {id:'s5',lv:'3',title:'Gerecht aufteilen',short:'Regel 2 entdecken',level:'Entdecken',kind:'guided',setup:true,
+  intro:'Jetzt liegen mehrere Päckchen allein auf einer Seite. Wie schwer ist ein einziges Päckchen? Probiere die Knöpfe „Beide Seiten gerecht aufteilen“ aus.',
+  tools:{side:1,both:1,div:1,undo:1,hint:1}, task:()=>({L:{x:3,w:0},R:{x:0,w:12},xval:4}),
+  goals:[['divFail','Probiere eine Aufteilung, die nicht klappt. Warum klappt sie nicht?'],['div','Teile beide Seiten so auf, dass ein Päckchen allein liegt.']],
+  question:{q:'3 Päckchen wiegen zusammen so viel wie 12 Kugeln. Wie findest du das Gewicht von einem Päckchen?',opts:['Ich rechne 12 − 3.','Ich teile beide Seiten durch 3.','Ich nehme 3 Kugeln weg.'],ok:1,
+    why:'Genau! 12 : 3 = 4. Ein Päckchen wiegt 4.',no:['Dann nimmst du nur 3 Kugeln weg. Die Päckchen bleiben aber zu dritt.','Dann kippt die Waage, weil links nichts weggenommen wird.']},
+  rule:{t:'Regel 2: Beide Seiten durch dieselbe Zahl teilen',x:'Liegen mehrere Päckchen allein auf einer Seite, teilst du <b>beide</b> Seiten durch die Anzahl der Päckchen:<div class="m">3x = 12 &nbsp;<span class="o">| :3</span><br>x = 4</div>'}},
+ {id:'s6',lv:'2',title:'Übung: Mittel',short:'2 Aufgaben',level:'★★ Mittel',kind:'practice',setup:true,need:2,
+  intro:'Löse 2 Aufgaben mit mehreren Päckchen. Du brauchst Regel 1 und Regel 2.',
+  tools:{side:1,both:1,div:1,undo:1,hint:1,newTask:1}, task:()=>gen(2),
+  goals:[['solved','Löse 2 Aufgaben.']]},
+ {id:'s7',lv:'3',title:'Päckchen auf beiden Seiten',short:'Regel 3 entdecken',level:'Entdecken',kind:'guided',setup:true,
+  intro:'Jetzt liegen auf <b>beiden</b> Seiten Päckchen. Kugeln auf beiden Seiten wegnehmen kennst du schon. Geht das auch mit Päckchen?',
+  tools:{side:1,both:1,div:1,undo:1,hint:1}, task:()=>({L:{x:3,w:1},R:{x:1,w:7},xval:3}),
+  goals:[['bothX','Nimm auf beiden Seiten gleichzeitig ein Päckchen weg.'],['solved','Finde heraus, wie schwer ein Päckchen ist.']],
+  question:{q:'Warum darfst du auf beiden Seiten ein Päckchen wegnehmen?',opts:['Weil alle Päckchen gleich schwer sind.','Weil Päckchen nichts wiegen.','Das darf man eigentlich nicht.'],ok:0,
+    why:'Richtig! Du weißt zwar nicht, wie schwer ein Päckchen ist. Aber links und rechts nimmst du genau gleich viel weg.',no:['Doch, sonst würde die Waage nicht kippen, wenn du nur auf einer Seite eins wegnimmst.','Doch: Die Waage ist danach immer noch im Gleichgewicht.']},
+  rule:{t:'Regel 3: Auch x auf beiden Seiten wegnehmen',x:'Liegen auf beiden Seiten Päckchen, nimmst du auf beiden Seiten gleich viele weg:<div class="m">3x + 1 = x + 7 &nbsp;<span class="o">| −x</span><br>2x + 1 = 7</div>'}},
+ {id:'s8',lv:'2',title:'Übung: Profi',short:'2 Aufgaben',level:'★★★ Profi',kind:'practice',setup:true,need:2,
+  intro:'Löse 2 Profi-Aufgaben mit Päckchen auf beiden Seiten. Überlege dir vorher eine gute Reihenfolge.',
+  tools:{side:1,both:1,div:1,undo:1,hint:1,newTask:1}, task:()=>gen(rnd(3,4)),
+  goals:[['solved','Löse 2 Aufgaben.']]},
+ {id:'s9',lv:'4',title:'Von der Waage zur Äquivalenzumformung',short:'Mit Schreibweise steuern',level:'Transfer',kind:'ops',setup:true,need:2,
+  intro:'Jetzt gibt es keine Knöpfe mehr. Du steuerst die Waage nur noch mit der Schreibweise aus dem Mathe-Heft. Schreibe hinter den Strich, was auf beiden Seiten passieren soll, zum Beispiel <b>−3</b>, <b>−x</b> oder <b>:2</b>. Die Waage macht genau das.',
+  tools:{ops:1,undo:1,hint:1,newTask:1}, task:()=>gen(rnd(2,4)),
+  goals:[['solved','Löse 2 Aufgaben nur mit der Schreibweise.']],
+  rule:{t:'Regel 4: Das ist eine Äquivalenzumformung',x:'Wenn du auf beiden Seiten einer Gleichung dasselbe rechnest, bleibt die Waage im Gleichgewicht und die Lösung bleibt gleich:<div class="m">3x + 2 = x + 10 &nbsp;<span class="o">| −x</span><br>2x + 2 = 10 &nbsp;<span class="o">| −2</span><br>2x = 8 &nbsp;<span class="o">| :2</span><br>x = 4</div>'}},
+ {id:'s10',lv:'1',title:'Welche Umformung passt?',short:'Schritte auswählen',level:'Äquivalenzumformung',kind:'mc',need:3,
+  intro:'Ab jetzt arbeitest du ohne Waage, nur mit der Gleichung. Wähle immer die Umformung, die dich dem Ziel näherbringt: <b>x allein auf einer Seite</b>. Die Zahlen dürfen jetzt auch negativ sein.',
+  goals:[['solved','Löse 3 Gleichungen Schritt für Schritt.']],
+  rule:{t:'Regel 5: Die Reihenfolge',x:'<ol style="margin:0;padding-left:1.2em"><li>Alle x auf eine Seite bringen.</li><li>Die Zahlen auf die andere Seite bringen.</li><li>Durch die Zahl vor dem x teilen.</li></ol><div class="m">5x − 3 = 2x + 9 &nbsp;<span class="o">| −2x</span><br>3x − 3 = 9 &nbsp;<span class="o">| +3</span><br>3x = 12 &nbsp;<span class="o">| :3</span><br>x = 4</div>'}},
+ {id:'s11',lv:'2',title:'Selbst umformen: x auf einer Seite',short:'Umformung und Ergebnis',level:'★ Basis',kind:'sym',need:3,gen:1,
+  intro:'Schreibe die Umformung hinter den Strich und rechne die neue Gleichung selbst aus. Denke daran: Was du auf einer Seite rechnest, rechnest du auch auf der anderen Seite.',
+  goals:[['solved','Löse 3 Gleichungen.']]},
+ {id:'s12',lv:'3',title:'Selbst umformen: x auf beiden Seiten',short:'Umformung und Ergebnis',level:'★★ Mittel',kind:'sym',need:3,gen:2,
+  intro:'Jetzt steht x auf beiden Seiten. Bringe zuerst alle x auf eine Seite. Achte besonders auf die Vorzeichen.',
+  goals:[['solved','Löse 3 Gleichungen.']]},
+ {id:'s13',lv:'4',title:'Fehlerdetektiv',short:'Fehler finden',level:'★★★ Profi',kind:'err',need:3,
+  intro:'Hier hat jemand Gleichungen gelöst. In jedem Rechenweg steckt <b>genau ein Fehler</b>. Prüfe jede Zeile: Folgt sie aus der Zeile davor? Klicke auf die falsche Zeile.',
+  goals:[['solved','Finde 3 Fehler.']]}
+];
+
+/* ---------- Fortschritt ---------- */
+let P={unlocked:0,done:{},counts:{},met:{},finished:null};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null'); if(s&&typeof s.unlocked==='number') P=Object.assign(P,s);}catch(e){}
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(P));}catch(e){} }
+
+let cur=0, Q=null; // aktuelle Station, Fragestatus
+let S=null, hist=[], angle=0, target=0, raf=null;
+const station=()=>ST[cur];
+const tools=()=>station().tools;
+const wt=s=>s.x*S.xval+s.w;
+const balanced=()=>wt(S.L)===wt(S.R);
+
+function gen(lv){
+  for(let t=0;t<800;t++){
+    let x,a,b,c;
+    if(lv===1){x=rnd(2,9);a=1;c=0;b=rnd(1,7);}
+    else if(lv===2){x=rnd(2,5);a=rnd(2,4);c=0;b=Math.random()<.3?0:rnd(1,5);}
+    else if(lv===3){x=rnd(2,6);c=rnd(1,2);a=c+rnd(1,2);b=Math.random()<.3?0:rnd(1,4);}
+    else {x=rnd(2,5);c=rnd(1,3);a=c+rnd(2,3);b=rnd(1,6);}
+    const d=(a-c)*x+b;
+    if(a+b>MAX||c+d>MAX) continue;
+    if(lv===1&&d>15) continue;
+    let L={x:a,w:b},R={x:c,w:d};
+    if(Math.random()<.4){const t2=L;L=R;R=t2;}
+    return {L,R,xval:x};
+  }
+  return {L:{x:1,w:3},R:{x:0,w:7},xval:4};
+}
+
+/* ---------- Ziele ---------- */
+const metList=()=>P.met[station().id]||(P.met[station().id]=[]);
+const isMet=g=>metList().indexOf(g)>=0;
+function markGoal(g){
+  const st=station(); if(P.done[st.id]) return;
+  if(!st.goals.some(x=>x[0]===g)) return;
+  if(st.need){ P.counts[st.id]=(P.counts[st.id]||0)+1; if(P.counts[st.id]>=st.need&&!isMet(g)) metList().push(g); }
+  else if(!isMet(g)) metList().push(g);
+  save(); renderMission(); checkStationDone();
+}
+function evt(name){
+  const st=station();
+  if(name==='bal'){ if(isMet('tipL')&&isMet('tipR')) markGoal('rebal'); return; }
+  if(st.need&&name==='solved') return; // Zähler laufen über countSolve
+  markGoal(name);
+}
+function allGoalsMet(){ return station().goals.every(g=>isMet(g[0])); }
+function checkStationDone(){
+  const st=station();
+  if(P.done[st.id]||!allGoalsMet()) return;
+  if(st.question&&!(Q&&Q.answered)){ showQuestion(); return; }
+  completeStation();
+}
+function completeStation(){
+  const st=station();
+  P.done[st.id]=true;
+  P.unlocked=Math.max(P.unlocked,Math.min(ST.length-1,cur+1));
+  if(cur===ST.length-1&&!P.finished) P.finished=new Date().toISOString();
+  save(); renderAll();
+}
+
+/* ---------- Frage ---------- */
+function showQuestion(){
+  const q=station().question; if(!Q||Q.id!==station().id) Q={id:station().id,answered:false};
+  $('mQuestion').hidden=false; $('qText').textContent=q.q; $('qFeedback').textContent='';
+  const box=$('qOpts'); box.innerHTML='';
+  q.opts.forEach((o,i)=>{
+    const b=document.createElement('button'); b.className='opt'; b.textContent=o;
+    b.addEventListener('click',()=>{
+      if(Q.answered) return;
+      if(i===q.ok){ b.classList.add('right'); Q.answered=true; $('qFeedback').textContent=q.why; completeStation(); }
+      else { b.classList.add('wrong'); const k=i<q.ok?i:i-1; $('qFeedback').textContent=(q.no&&q.no[k])||'Überlege noch einmal.'; }
+    });
+    box.appendChild(b);
+  });
+}
+
+/* ---------- Station laden ---------- */
+function openStation(i){
+  if(i>P.unlocked) return;
+  cur=i; Q=null;
+  $('main').setAttribute('data-lv',station().lv);
+  const symK=['mc','sym','err'].indexOf(station().kind)>=0;
+  $('grid').hidden=symK; $('symWrap').hidden=!symK;
+  if(symK) symStart(); else newTask();
+  renderAll();
+  if(!P.done[station().id]&&allGoalsMet()) checkStationDone();
+  window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});
+}
+function newTask(){
+  const st=station(), task=st.task();
+  S={L:cp(task.L),R:cp(task.R),xval:task.xval,orig:{L:cp(task.L),R:cp(task.R)},lastBal:{L:cp(task.L),R:cp(task.R)},
+     entries:[{L:cp(task.L),R:cp(task.R),op:null,delta:null}],solved:false,reveal:false,setup:st.setup,eqTries:0,noMerge:st.kind==='ops'};
+  hist=[];
+  $('guess').value=''; $('solvedCard').hidden=true; $('probe').hidden=true;
+  $('eqIn').value=''; $('eqShow').hidden=true; $('opIn').value='';
+  if(S.setup) say('Schau dir die Waage genau an: Was liegt links, was liegt rechts? Schreibe die passende Gleichung oben in das Feld.','');
+  else say(st.kind==='explore'?'Probiere die Knöpfe unter der Waage aus.':'Die Waage ist im Gleichgewicht.','');
+  render(true);
+}
+
+/* ---------- Gleichung aufstellen ---------- */
+function lockedMsg(){ if(S&&S.setup){ say('Stelle zuerst die Gleichung auf. Erst dann kannst du mit der Waage arbeiten.','warn'); $('eqIn').focus(); return true; } return false; }
+function parseSide(t){
+  if(!t) throw new Error('Auf einer Seite des Gleichheitszeichens fehlt noch etwas.');
+  if(/-/.test(t)) throw new Error('Auf der Waage gibt es nur Plus: Päckchen und Kugeln werden dazugelegt.');
+  let x=0,w=0;
+  for(const part of t.split('+')){
+    if(!part) throw new Error('Da steht ein Pluszeichen zu viel.');
+    let m=part.match(/^(\d*)\*?x$/);
+    if(m){ x+=m[1]===''?1:parseInt(m[1],10); continue; }
+    if(/^\d+$/.test(part)){ w+=parseInt(part,10); continue; }
+    throw new Error('„'+part.replace(/\*/g,'·')+'“ verstehe ich nicht. Schreibe zum Beispiel 3x + 2.');
+  }
+  return {x,w};
+}
+function checkEq(){
+  if(!S.setup) return;
+  const raw=$('eqIn').value.replace(/[−–—]/g,'-').replace(/[·×]/g,'*').replace(/X/g,'x').replace(/\s+/g,'');
+  const parts=raw.split('=');
+  let L,R;
+  try{
+    if(!raw) throw new Error('Schreibe zuerst eine Gleichung in das Feld.');
+    if(parts.length!==2) throw new Error('Eine Gleichung braucht genau ein Gleichheitszeichen.');
+    L=parseSide(parts[0]); R=parseSide(parts[1]);
+  }catch(e){ say(e.message,'bad'); return; }
+  const same=(a,b)=>a.x===b.x&&a.w===b.w;
+  if((same(L,S.L)&&same(R,S.R))||(same(L,S.R)&&same(R,S.L))){
+    S.setup=false;
+    const st=station();
+    if(st.kind==='read'){
+      render();
+      const n=Math.min(st.need,(P.counts[st.id]||0)+1);
+      say('Richtig! Diese Gleichung passt genau zur Waage.','ok');
+      markGoal('eq');
+      if(!P.done[st.id]){ showSolvedCard('Richtig!', n+' von '+st.need+' Gleichungen aufgestellt.', 'Nächste Waage', false); }
+      return;
+    }
+    say(st.kind==='ops'?'Richtig! Jetzt steuerst du die Waage mit der Schreibweise: Was soll auf beiden Seiten passieren?':'Richtig! Diese Gleichung passt genau zur Waage. Jetzt kannst du mit der Waage arbeiten.','ok');
+    render(); if(st.kind==='ops') $('opIn').focus(); return;
+  }
+  S.eqTries++;
+  const msg=[];
+  const swap=!same(L,S.L)&&!same(R,S.R)&&(L.x===S.R.x||L.w===S.R.w)&&(R.x===S.L.x||R.w===S.L.w);
+  const A=swap?S.R:S.L, B=swap?S.L:S.R, nA=swap?'rechten':'linken', nB=swap?'linken':'rechten';
+  [[L,A,nA],[R,B,nB]].forEach(([got,want,nm])=>{
+    if(got.x!==want.x) msg.push('Zähle die Päckchen auf der '+nm+' Seite noch einmal.');
+    if(got.w!==want.w) msg.push('Zähle die Kugeln auf der '+nm+' Seite noch einmal.');
+  });
+  say('Das passt noch nicht ganz. '+msg.join(' ')+' Tipp: Ein Päckchen schreibst du als x, drei Päckchen als 3x.','bad');
+  if(S.eqTries>=3) $('eqShow').hidden=false;
+}
+function showEq(){ $('eqIn').value=sideTxt(S.L)+' = '+sideTxt(S.R); checkEq(); }
+
+/* ---------- Texte ---------- */
+function sideTxt(s){const p=[]; if(s.x) p.push(s.x===1?'x':s.x+'x'); if(s.w) p.push(String(s.w)); return p.length?p.join(' + '):'0';}
+function deltaLabel(d){const t=[]; if(d.x){const a=Math.abs(d.x); t.push((d.x<0?'−':'+')+(a===1?'':a)+'x');} if(d.w) t.push((d.w<0?'−':'+')+Math.abs(d.w)); return t.join(' ');}
+function pureKind(d){ if(!d) return null; if(d.x&&!d.w) return 'x'+Math.sign(d.x); if(d.w&&!d.x) return 'w'+Math.sign(d.w); return null; }
+function say(t,tone){ const m=$('msg'); m.innerHTML=t; m.className='msg'+(tone?' '+tone:''); }
+function snapshot(){ hist.push(cp(S)); if(hist.length>200) hist.shift(); }
+
+function afterChange(){
+  if(balanced()){
+    const dL={x:S.L.x-S.lastBal.L.x,w:S.L.w-S.lastBal.L.w}, dR={x:S.R.x-S.lastBal.R.x,w:S.R.w-S.lastBal.R.w};
+    const E=S.entries;
+    if(dL.x||dL.w||dR.x||dR.w){
+      if(dL.x===dR.x&&dL.w===dR.w){
+        const n=E.length, prev=n>=2?E[n-2]:null, k=pureKind(dL);
+        if(!S.noMerge&&prev&&!prev.odd&&!prev.div&&k&&pureKind(prev.delta)===k){
+          prev.delta={x:prev.delta.x+dL.x,w:prev.delta.w+dL.w}; prev.op=deltaLabel(prev.delta);
+          E[n-1]={L:cp(S.L),R:cp(S.R),op:null,delta:null};
+        } else { E[n-1].op=deltaLabel(dL); E[n-1].delta=dL; E.push({L:cp(S.L),R:cp(S.R),op:null,delta:null}); }
+        say(nextHintText(true),'ok');
+      } else {
+        const last=E[E.length-1]; last.op='⚠'; last.odd=true;
+        E.push({L:cp(S.L),R:cp(S.R),op:null,delta:null});
+        say('Die Waage ist wieder im Gleichgewicht, aber du hast links ('+(deltaLabel(dL)||'nichts')+') und rechts ('+(deltaLabel(dR)||'nichts')+') Verschiedenes verändert. Das klappt nur, weil du ausprobiert hast. Wenn man das Gewicht nicht kennt, geht das nicht.','warn');
+      }
+      S.lastBal={L:cp(S.L),R:cp(S.R)};
+    }
+    if(station().kind==='explore') say('Die Waage ist im Gleichgewicht.','ok');
+    evt('bal');
+    checkSolved();
+  } else {
+    const heavy=wt(S.L)>wt(S.R)?'links':'rechts';
+    evt(heavy==='links'?'tipL':'tipR'); evt('oneSide');
+    say(station().kind==='explore'?'Die Waage kippt nach '+heavy+'. Die Seite '+heavy+' ist jetzt schwerer.':'Die Waage kippt! Die Seite '+heavy+' ist jetzt schwerer. Was musst du auf der anderen Seite tun, damit sie wieder ausgeglichen ist?','bad');
+  }
+  render();
+}
+
+function checkSolved(){
+  if(S.solved||station().kind==='explore') return;
+  const one=(a,b)=>a.x===1&&a.w===0&&b.x===0;
+  if(one(S.L,S.R)||one(S.R,S.L)){
+    S.solved=true;
+    const st=station();
+    say('Geschafft! Ein Päckchen liegt allein. Es wiegt so viel wie '+S.xval+' Kugeln: <b>x = '+S.xval+'</b>.','ok');
+    if(st.need){
+      const n=Math.min(st.need,(P.counts[st.id]||0)+1);
+      markGoal('solved');
+      const g=parseInt($('guess').value,10);
+      let info=n+' von '+st.need+' Aufgaben gelöst.'+(!isNaN(g)?(g===S.xval?' Dein Tipp war genau richtig!':' Dein Tipp war '+g+'.'):'');
+      if(S.entries.some(e=>e.odd)) info+=' In deinem Rechenweg ist ein ⚠-Schritt.';
+      if(!P.done[st.id]||n<st.need) showSolvedCard('Gelöst! x = '+S.xval, info, 'Nächste Aufgabe', true);
+      else showSolvedCard('Gelöst! x = '+S.xval, 'Station geschafft!', 'Noch eine Aufgabe', true);
+    } else evt('solved');
+  } else if(S.L.x===0&&S.R.x===0){
+    say('Jetzt liegen gar keine Päckchen mehr auf der Waage. Über x erfährst du so nichts mehr. Geh einen Schritt zurück.','warn');
+  }
+}
+function showSolvedCard(title,info,btn,probe){
+  $('solvedTitle').textContent=title; $('solvedInfo').textContent=info; $('nextBtn').textContent=btn;
+  $('openBtn').hidden=!probe; $('probe').hidden=true; $('solvedCard').hidden=false;
+}
+
+function nextHintText(fromStep){
+  if(!balanced()) return 'Die Waage ist schief. Mach auf der anderen Seite dasselbe, was du gerade auf einer Seite gemacht hast.';
+  const L=S.L,R=S.R, ops=station().kind==='ops';
+  if(L.x>0&&R.x>0) return (fromStep?'Gut, die Waage bleibt im Gleichgewicht. ':'')+(ops?'Auf beiden Seiten steht x. Welche Umformung nimmt auf beiden Seiten gleich viele x weg?':'Auf beiden Seiten liegen Päckchen. Was passiert, wenn du auf beiden Seiten gleich viele Päckchen wegnimmst?');
+  const xs=L.x>0?L:R, os=L.x>0?R:L;
+  if(xs.x===0) return 'Es sind keine Päckchen mehr da. Geh mit „Rückgängig“ zurück.';
+  if(xs.w>0) return (fromStep?'Gut so. ':'')+(ops?'Neben dem x-Term steht noch eine Zahl. Mit welcher Umformung wird sie auf beiden Seiten weggenommen?':'Neben den Päckchen liegen noch Kugeln. Kannst du die loswerden, ohne dass die Waage kippt?');
+  if(xs.x>1) return (fromStep?'Prima. ':'')+xs.x+' Päckchen wiegen zusammen '+os.w+' Kugeln. '+(ops?'Durch welche Zahl teilst du beide Seiten?':'Teile beide Seiten in '+xs.x+' gleiche Teile.');
+  return 'Ein Päckchen liegt allein. Wie schwer ist es?';
+}
+
+/* ---------- Aktionen ---------- */
+function removeOne(side,kind){
+  if(!tools().side) return;
+  if(lockedMsg()) return;
+  if(S[side][kind]<=0){ say('Auf der '+(side==='L'?'linken':'rechten')+' Seite liegt '+(kind==='x'?'kein Päckchen':'keine Kugel')+' mehr.','warn'); return; }
+  snapshot(); S[side][kind]--; afterChange();
+}
+function addOne(side,kind){
+  if(lockedMsg()) return;
+  const s=S[side];
+  if(s.x+s.w>=MAX){ say('Auf die '+(side==='L'?'linke':'rechte')+' Waagschale passt nichts mehr.','warn'); return; }
+  snapshot(); s[kind]++; afterChange();
+}
+function both(kind,sign,n){
+  if(lockedMsg()) return false;
+  n=n||1;
+  const name=kind==='x'?'Päckchen':'Kugeln';
+  if(sign<0){
+    for(const sd of ['L','R']) if(S[sd][kind]<n){ say('Das geht nicht: Auf der '+(sd==='L'?'linken':'rechten')+' Seite '+(S[sd][kind]===0?'liegen keine '+name:'liegen nur '+S[sd][kind]+' '+(S[sd][kind]===1?(kind==='x'?'Päckchen':'Kugel'):name))+'.','warn'); return false; }
+  } else {
+    if(S.L.x+S.L.w+n>MAX||S.R.x+S.R.w+n>MAX){ say('Auf eine Waagschale passt nichts mehr.','warn'); return false; }
+  }
+  snapshot(); S.L[kind]+=sign*n; S.R[kind]+=sign*n;
+  if(sign<0) evt(kind==='w'?'bothW':'bothX');
+  afterChange(); return true;
+}
+function divide(n){
+  if(lockedMsg()) return;
+  if(!balanced()){ say('Bring die Waage zuerst wieder ins Gleichgewicht.','bad'); return; }
+  const v=[S.L.x,S.L.w,S.R.x,S.R.w];
+  if(v.some(k=>k%n!==0)){ evt('divFail'); say('In '+n+' gleiche Teile lässt sich das nicht aufteilen: Alle Päckchen und alle Kugeln auf beiden Seiten müssen sich gerecht auf '+n+' Gruppen verteilen lassen.','warn'); return; }
+  if(v.every(k=>k===0)) return;
+  snapshot();
+  ['L','R'].forEach(s=>{S[s].x/=n; S[s].w/=n;});
+  const E=S.entries; E[E.length-1].op=': '+n; E[E.length-1].div=true; E[E.length-1].delta=null;
+  E.push({L:cp(S.L),R:cp(S.R),op:null,delta:null});
+  S.lastBal={L:cp(S.L),R:cp(S.R)};
+  say(nextHintText(true),'ok');
+  if(S.L.x===1&&S.L.w===0||S.R.x===1&&S.R.w===0) evt('div');
+  checkSolved(); render();
+}
+function multiply(n){
+  if(lockedMsg()) return;
+  if(!balanced()){ say('Bring die Waage zuerst wieder ins Gleichgewicht.','bad'); return; }
+  if((S.L.x+S.L.w)*n>MAX||(S.R.x+S.R.w)*n>MAX){ say('So viel passt nicht auf die Waage. Mit ·'+n+' lägen zu viele Dinge auf einer Seite.','warn'); return; }
+  snapshot();
+  ['L','R'].forEach(s=>{S[s].x*=n; S[s].w*=n;});
+  const E=S.entries; E[E.length-1].op='· '+n; E[E.length-1].div=true; E[E.length-1].delta=null;
+  E.push({L:cp(S.L),R:cp(S.R),op:null,delta:null});
+  S.lastBal={L:cp(S.L),R:cp(S.R)};
+  say('Erlaubt: Beide Seiten wurden '+n+'-mal so groß. Hilft dir das weiter?','warn'); render();
+}
+function doOp(){
+  if(lockedMsg()) return;
+  const raw=$('opIn').value.trim().replace(/^\|/,'').replace(/[−–—]/g,'-').replace(/[·×]/g,'*').replace(/÷/g,':').replace(/X/g,'x').replace(/\s+/g,'');
+  if(!raw){ say('Schreibe eine Umformung in das Feld, zum Beispiel −3 oder :2.',''); $('opIn').focus(); return; }
+  const m=raw.match(/^([+\-:*\/])(\d*)(x?)$/);
+  if(!m){ say('„'+esc(raw)+'“ verstehe ich nicht. Beginne mit einem Rechenzeichen, zum Beispiel −3, +2, −x, −2x, :3 oder ·2.','bad'); return; }
+  const op=m[1], hasX=m[3]==='x';
+  if(m[2]===''&&!hasX){ say('Hinter dem Rechenzeichen fehlt noch eine Zahl.','bad'); return; }
+  const n=m[2]===''?1:parseInt(m[2],10);
+  if(op===':'||op==='/'){
+    if(hasX){ say('Durch x teilen kann die Waage nicht. Teile durch eine Zahl.','bad'); return; }
+    if(n===0){ say('Durch 0 darf man nicht teilen.','bad'); return; }
+    if(n===1){ say('Durch 1 teilen ändert nichts.','warn'); return; }
+    divide(n);
+  } else if(op==='*'){
+    if(hasX){ say('Mit x malnehmen kann die Waage nicht.','bad'); return; }
+    if(n===0){ say('Mit 0 malnehmen ist nicht erlaubt: Dann wäre die Waage leer und alles über x wäre verloren.','bad'); return; }
+    if(n===1){ say('Mal 1 ändert nichts.','warn'); return; }
+    multiply(n);
+  } else {
+    if(n===0){ say('Mit 0 ändert sich nichts.','warn'); return; }
+    if(!both(hasX?'x':'w',op==='+'?1:-1,n)) return;
+  }
+  $('opIn').value='';
+}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function undo(){
+  if(lockedMsg()) return;
+  if(!hist.length){ say('Du bist schon am Anfang.',''); return; }
+  const wasSolved=S.solved; S=hist.pop();
+  if(wasSolved&&!S.solved){ $('solvedCard').hidden=true; $('probe').hidden=true; }
+  say(balanced()?nextHintText(false):'Die Waage ist noch schief.',balanced()?'':'bad'); render();
+}
+
+/* ---------- Waage zeichnen ---------- */
+function itemsSVG(side){
+  const s=S[side], list=[];
+  for(let i=0;i<s.x;i++) list.push('x');
+  for(let i=0;i<s.w;i++) list.push('w');
+  const per=6, step=29; let out='';
+  const click=!!tools().side;
+  list.forEach((k,i)=>{
+    const row=Math.floor(i/per), inRow=Math.min(per,list.length-row*per), col=i%per;
+    const cx=(col-(inRow-1)/2)*step, cy=134-row*step, sn=side==='L'?'links':'rechts';
+    const a=click?' tabindex="0" role="button" aria-label="'+(k==='x'?'Päckchen':'Kugel')+' '+sn+' wegnehmen"':' aria-hidden="true"';
+    if(k==='x') out+='<g class="item" data-side="'+side+'" data-kind="x"'+a+'><rect class="box" x="'+(cx-13)+'" y="'+(cy-13)+'" width="26" height="26" rx="3"/><line class="boxstr" x1="'+cx+'" y1="'+(cy-13)+'" x2="'+cx+'" y2="'+(cy+13)+'"/><text class="boxtxt" x="'+cx+'" y="'+(cy+1)+'">'+(S.reveal?S.xval:'x')+'</text></g>';
+    else out+='<g class="item" data-side="'+side+'" data-kind="w"'+a+'><circle class="ball" cx="'+cx+'" cy="'+cy+'" r="12"/><circle class="ballhi" cx="'+(cx-4)+'" cy="'+(cy-4)+'" r="3.5"/></g>';
+  });
+  return '<line class="string" x1="0" y1="0" x2="-94" y2="148"/><line class="string" x1="0" y1="0" x2="94" y2="148"/>'+out+'<path class="tray" d="M-102 148 L102 148 L90 160 L-90 160 Z"/><circle class="hook" cx="0" cy="0" r="5"/>';
+}
+function placePans(){
+  const r=angle*Math.PI/180, c=Math.cos(r), s=Math.sin(r);
+  $('beam').setAttribute('transform','rotate('+angle.toFixed(2)+' 300 60)');
+  $('panL').setAttribute('transform','translate('+(300-200*c).toFixed(1)+' '+(60-200*s).toFixed(1)+')');
+  $('panR').setAttribute('transform','translate('+(300+200*c).toFixed(1)+' '+(60+200*s).toFixed(1)+')');
+}
+function animate(){
+  if(reduce){ angle=target; placePans(); return; }
+  if(raf) return;
+  const tick=()=>{ angle+=(target-angle)*0.12; if(Math.abs(target-angle)<0.03){ angle=target; placePans(); raf=null; return; } placePans(); raf=requestAnimationFrame(tick); };
+  raf=requestAnimationFrame(tick);
+}
+
+function render(instant){
+  const T=tools();
+  $('panL').innerHTML=itemsSVG('L'); $('panR').innerHTML=itemsSVG('R');
+  const diff=wt(S.R)-wt(S.L);
+  target=Math.max(-15,Math.min(15,diff*4));
+  if(instant){angle=target; placePans();} else animate();
+  const bal=diff===0, rel=bal?'=':(diff>0?'<':'>');
+  $('eq').innerHTML=sideTxt(S.L)+' <span class="rel'+(bal?'':' off')+'">'+rel+'</span> '+sideTxt(S.R);
+  $('eq').hidden=S.setup; $('eqSetup').hidden=!S.setup;
+  $('grid').classList.toggle('setup',S.setup);
+  $('grid').classList.toggle('noside',!T.side);
+  const st=$('status'); st.textContent=S.setup?'Gleichung aufstellen':(bal?'Gleichgewicht':'Waage kippt'); st.className='status'+(S.setup?' setup':(bal?'':' off'));
+
+  $('sideCtl').hidden=!T.side;
+  $('bothCard').hidden=!T.both; $('divPart').hidden=!T.div;
+  $('opsCard').hidden=!T.ops;
+  $('undo').hidden=!T.undo; $('hintBtn').hidden=!T.hint; $('newBtn').hidden=!T.newTask;
+  $('guessRow').hidden=station().kind!=='practice';
+  $('ctlCard').hidden=!(T.undo||T.hint||T.newTask);
+
+  const p=$('proto'); let h='';
+  S.entries.forEach((e,i)=>{
+    const last=i===S.entries.length-1?' last':'';
+    h+='<span class="l'+last+'">'+sideTxt(e.L)+'</span><span class="'+last.trim()+'">=</span><span class="'+last.trim()+'">'+sideTxt(e.R)+'</span><span class="op'+(e.odd?' odd':'')+'">'+(e.op?'| '+e.op:'')+'</span>';
+  });
+  p.innerHTML=S.setup?'<span style="grid-column:1/-1;font-family:var(--f-body);font-size:.95rem;color:var(--muted)">Erst die Gleichung aufstellen.</span>':h;
+  const sh=$('protoSheet'); sh.scrollTop=sh.scrollHeight;
+  $('undo').disabled=!hist.length;
+  $('openBtn').textContent=S.reveal?'Päckchen schließen':'Päckchen öffnen (Probe)';
+}
+
+/* ================= Stationen ohne Waage ================= */
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t;}return a||1;}
+function F(n,d){if(d===undefined)d=1;if(d<0){n=-n;d=-d;}const g=gcd(n,d);return {n:n/g,d:d/g};}
+const fadd=(p,q)=>F(p.n*q.d+q.n*p.d,p.d*q.d), fsub=(p,q)=>F(p.n*q.d-q.n*p.d,p.d*q.d), fmul=(p,q)=>F(p.n*q.n,p.d*q.d), fdiv=(p,q)=>F(p.n*q.d,p.d*q.n);
+const fz=p=>p.n===0, feq=(p,q)=>p.n===q.n&&p.d===q.d, fone=p=>p.n===1&&p.d===1, fneg=p=>F(-p.n,p.d);
+const Lin=(a,b)=>({a:F(a),b:F(b)});
+const ladd=(p,q)=>({a:fadd(p.a,q.a),b:fadd(p.b,q.b)}), lsub=(p,q)=>({a:fsub(p.a,q.a),b:fsub(p.b,q.b)});
+const lneg=p=>({a:fneg(p.a),b:fneg(p.b)}), lmulc=(p,c)=>({a:fmul(p.a,c),b:fmul(p.b,c)}), ldivc=(p,c)=>({a:fdiv(p.a,c),b:fdiv(p.b,c)});
+const leq=(p,q)=>feq(p.a,q.a)&&feq(p.b,q.b);
+const nterms=l=>(fz(l.a)?0:1)+(fz(l.b)?0:1);
+function lmul(p,q){ if(!fz(p.a)&&!fz(q.a)) throw new Error('x · x kommt hier nicht vor.'); return fz(p.a)?lmulc(q,p.b):lmulc(p,q.b); }
+function ldiv(p,q){ if(!fz(q.a)) throw new Error('Durch x wird hier nicht geteilt.'); if(fz(q.b)) throw new Error('Durch 0 darf man nicht teilen.'); return ldivc(p,q.b); }
+function tokenize(s){
+  s=s.replace(/[−–—]/g,'-').replace(/[·×*]/g,'*').replace(/÷/g,':').replace(/X/g,'x').replace(/\s+/g,'');
+  const t=[]; let i=0;
+  while(i<s.length){const c=s[i];
+    if(/[0-9]/.test(c)){let j=i;while(j<s.length&&/[0-9]/.test(s[j]))j++;t.push({k:'n',v:F(parseInt(s.slice(i,j),10))});i=j;continue;}
+    if(c==='x'){t.push({k:'x'});i++;continue;}
+    if('+-*:/()'.indexOf(c)>=0){t.push({k:c});i++;continue;}
+    throw new Error('Das Zeichen „'+c+'“ kenne ich hier nicht.');}
+  return t;
+}
+function parseExpr(str){
+  const t=tokenize(str); let p=0;
+  if(!t.length) throw new Error('Da steht noch nichts.');
+  const peek=()=>t[p]?t[p].k:null, eat=k=>{if(peek()===k){p++;return true;}return false;};
+  function expr(){let v=term();while(peek()==='+'||peek()==='-'){const o=t[p++].k;const r=term();v=o==='+'?ladd(v,r):lsub(v,r);}return v;}
+  function term(){let v=unary();for(;;){const k=peek();
+    if(k==='*'||k===':'||k==='/'){p++;const r=unary();v=k==='*'?lmul(v,r):ldiv(v,r);}
+    else if(k==='x'||k==='('){v=lmul(v,prim());}
+    else break;}return v;}
+  function unary(){if(eat('-'))return lneg(unary());if(eat('+'))return unary();return prim();}
+  function prim(){const tk=t[p];if(!tk)throw new Error('Am Ende fehlt noch etwas.');
+    if(tk.k==='n'){p++;return {a:F(0),b:tk.v};}
+    if(tk.k==='x'){p++;return {a:F(1),b:F(0)};}
+    if(tk.k==='('){p++;const v=expr();if(!eat(')'))throw new Error('Eine Klammer ist noch nicht geschlossen.');return v;}
+    throw new Error('An dieser Stelle passt „'+tk.k.replace('*','·').replace('-','−')+'“ nicht hin.');}
+  const v=expr();
+  if(p<t.length) throw new Error('Ich verstehe die Eingabe nicht ganz. Fehlt ein Rechenzeichen?');
+  return v;
+}
+function parseEqS(s){ const parts=s.split('='); if(parts.length!==2) throw new Error('Eine Gleichung braucht genau ein Gleichheitszeichen.'); return {L:parseExpr(parts[0]),R:parseExpr(parts[1])}; }
+function parseOpS(s){
+  s=s.trim().replace(/^\|/,'').trim(); if(!s) return null;
+  const c=s[0]; let type;
+  if(c==='+') type='add'; else if('-−–'.indexOf(c)>=0) type='sub'; else if('·*×'.indexOf(c)>=0) type='mul'; else if(':/÷'.indexOf(c)>=0) type='div';
+  else throw new Error('Beginne mit einem Rechenzeichen: +, −, · oder :');
+  const rest=s.slice(1).trim(); if(!rest) throw new Error('Hinter dem Rechenzeichen fehlt noch etwas.');
+  const v=parseExpr(rest);
+  if((type==='mul'||type==='div')&&!fz(v.a)) throw new Error('Mit Termen, die x enthalten, wird nicht multipliziert oder dividiert.');
+  if(type==='div'&&fz(v.b)) throw new Error('Durch 0 darf man nicht teilen.');
+  if((type==='add'||type==='sub')&&fz(v.a)&&fz(v.b)) throw new Error('Mit 0 ändert sich nichts. Überlege, was dich dem Ziel näherbringt.');
+  if(type==='mul'&&fz(v.b)) throw new Error('Mit 0 malnehmen ist keine Äquivalenzumformung: Dann steht 0 = 0 da und alles über x ist verloren.');
+  return {type,v};
+}
+const XH='<i>x</i>';
+function absH(f){ return f.d===1?String(Math.abs(f.n)):'<span class="fr"><span>'+Math.abs(f.n)+'</span><span>'+f.d+'</span></span>'; }
+function linH(l){
+  const q=[]; if(!fz(l.a)) q.push([l.a.n<0,(Math.abs(l.a.n)===1&&l.a.d===1?'':absH(l.a))+XH]); if(!fz(l.b)) q.push([l.b.n<0,absH(l.b)]);
+  if(!q.length) return '0';
+  return q.map((t,i)=>i===0?(t[0]?'−':'')+t[1]:(t[0]?' − ':' + ')+t[1]).join('');
+}
+function operandH(v){ const h=linH(v); return (nterms(v)>1||(!fz(v.a)&&v.a.n<0)||(fz(v.a)&&v.b.n<0))?'('+h+')':h; }
+const SYM={add:'+',sub:'−',mul:'·',div:':'};
+function opH(op){
+  const v=op.v, neg=nterms(v)===1&&((!fz(v.a)&&v.a.n<0)||(fz(v.a)&&v.b.n<0));
+  if((op.type==='add'||op.type==='sub')&&neg) return (op.type==='add'?'−':'+')+linH(lneg(v));
+  return SYM[op.type]+operandH(v);
+}
+function applyOp(l,op){ if(op.type==='add') return ladd(l,op.v); if(op.type==='sub') return lsub(l,op.v); if(op.type==='mul') return lmulc(l,op.v.b); return ldivc(l,op.v.b); }
+const eqH=(L,R)=>linH(L)+' = '+linH(R);
+const isSol=(L,R)=>(fone(L.a)&&fz(L.b)&&fz(R.a))||(fone(R.a)&&fz(R.b)&&fz(L.a));
+function nz(a,b){let v;do v=rnd(a,b);while(v===0);return v;}
+function symGen(kind){
+  for(let t=0;t<500;t++){
+    const x=nz(-8,9);
+    if(kind===1){
+      const f=rnd(0,3);
+      if(f===0){const b=nz(-12,12);return {L:Lin(1,b),R:Lin(0,x+b)};}
+      if(f===1){const a=nz(-9,9);if(Math.abs(a)<2)continue;return {L:Lin(a,0),R:Lin(0,a*x)};}
+      const a=nz(-9,9),b=nz(-12,12); if(Math.abs(a)<2||Math.abs(a*x+b)>60) continue;
+      return Math.random()<.3?{L:Lin(0,a*x+b),R:Lin(a,b)}:{L:Lin(a,b),R:Lin(0,a*x+b)};
+    } else {
+      const a=nz(-8,9),c=nz(-8,9); if(a===c) continue;
+      const b=nz(-12,12), d=(a-c)*x+b; if(d===0||Math.abs(d)>40) continue;
+      return {L:Lin(a,b),R:Lin(c,d)};
+    }
+  }
+  return {L:Lin(3,-2),R:Lin(1,6)};
+}
+let Y=null;
+function symMsg(t,tone){ const m=$('symMsg'); m.innerHTML=t; m.className='msg'+(tone?' '+tone:''); }
+function symProto(){
+  let h='';
+  Y.steps.forEach((e,i)=>{const last=i===Y.steps.length-1?' last':'';h+='<span class="l'+last+'">'+linH(e.L)+'</span><span class="'+last.trim()+'">=</span><span class="'+last.trim()+'">'+linH(e.R)+'</span><span class="op">'+(e.op?'| '+e.op:'')+'</span>';});
+  if(Y.solved) h+='<span class="sol">𝕃 = { '+linH(isSolL()?Y.R:Y.L)+' }</span>';
+  $('symProto').innerHTML=h;
+}
+const isSolL=()=>fone(Y.L.a)&&fz(Y.L.b);
+function symStart(){
+  const st=station();
+  $('mcBox').hidden=st.kind!=='mc'; $('symBox').hidden=st.kind!=='sym'; $('errBox').hidden=st.kind!=='err';
+  $('symProtoCard').hidden=st.kind==='err'; $('symHint').hidden=st.kind==='err';
+  $('symNext').hidden=true; $('selfBox').hidden=true; $('symOp').value=''; $('symOp').disabled=false; $('symGo').disabled=false;
+  if(st.kind==='err'){ errNew(); return; }
+  const g=st.kind==='mc'?symGen(Math.random()<.5?1:2):symGen(st.gen);
+  Y={L:g.L,R:g.R,steps:[{L:g.L,R:g.R,op:null}],pending:null,tries:0,solved:false,hint:0};
+  $('symLbl').textContent='Löse die Gleichung';
+  $('symEq').innerHTML=eqH(Y.L,Y.R);
+  symProto();
+  if(st.kind==='mc'){ mcAsk(); symMsg('Welche Umformung bringt dich weiter?',''); }
+  else symMsg('Was rechnest du auf beiden Seiten? Schreibe es hinter den Strich.','');
+}
+function symCommit(op,nL,nR){
+  Y.steps[Y.steps.length-1].op=opH(op);
+  Y.L=nL; Y.R=nR; Y.steps.push({L:nL,R:nR,op:null}); Y.hint=0;
+  $('symEq').innerHTML=eqH(Y.L,Y.R);
+  if(isSol(Y.L,Y.R)){
+    Y.solved=true; symProto();
+    markGoal('solved');
+    const st=station();
+    symMsg('Gelöst! Die Lösung ist <b>x = '+linH(isSolL()?Y.R:Y.L)+'</b>.','ok');
+    $('symNext').hidden=false;
+    $('symNext').textContent=P.done[st.id]?'Noch eine Aufgabe':'Nächste Aufgabe';
+    return true;
+  }
+  symProto(); return false;
+}
+/* Auswahl-Station */
+function bestOp(L,R){
+  if(!fz(L.a)&&!fz(R.a)){
+    const k=R.a; const v={a:k,b:F(0)};
+    return {op:{type:'sub',v},wrong:[{op:{type:'add',v},why:'Damit verschwindet das x rechts nicht: Aus '+linH({a:k,b:F(0)})+' + '+linH({a:k,b:F(0)})+' wird '+linH({a:fmul(k,F(2)),b:F(0)})+'.'},
+      {op:{type:k.n>0?'sub':'add',v:{a:F(0),b:k.n>0?k:fneg(k)}},why:'Die Zahl gehört zum x. Du willst den ganzen x-Term wegnehmen, also mit x.'}]};
+  }
+  const xs=fz(L.a)?R:L;
+  if(!fz(xs.b)){
+    const pos=xs.b.n>0, v={a:F(0),b:pos?xs.b:fneg(xs.b)};
+    return {op:{type:pos?'sub':'add',v},wrong:[{op:{type:pos?'add':'sub',v},why:'Damit wird die Zahl neben dem x nicht kleiner, sondern doppelt so groß. Du brauchst die Gegenrechnung.'},
+      {op:{type:xs.a.n>0?'sub':'add',v:{a:F(0),b:xs.a.n>0?xs.a:fneg(xs.a)}},why:'Die Zahl vor dem x gehört zum x (sie wird mit x malgenommen). Sie wird nicht abgezogen, sondern am Schluss geteilt.'}]};
+  }
+  const v={a:F(0),b:xs.a};
+  return {op:{type:'div',v},wrong:[{op:{type:'sub',v},why:'Die Zahl vor dem x wird mit x malgenommen. Die Gegenrechnung zu „mal“ ist „geteilt“.'},{op:{type:'mul',v},why:'Dann wird die Zahl vor dem x noch größer. Die Gegenrechnung zu „mal“ ist „geteilt“.'}]};
+}
+function mcAsk(){
+  const b=bestOp(Y.L,Y.R);
+  const opts=[{op:b.op,ok:true}].concat(b.wrong.map(w=>({op:w.op,why:w.why})));
+  for(let i=opts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]];}
+  const box=$('mcOpts'); box.innerHTML='';
+  opts.forEach(o=>{
+    const btn=document.createElement('button'); btn.className='opt mcopt'; btn.innerHTML='| '+opH(o.op);
+    btn.addEventListener('click',()=>{
+      if(btn.disabled) return;
+      if(o.ok){
+        box.querySelectorAll('button').forEach(x=>x.disabled=true); btn.classList.add('right');
+        const done=symCommit(o.op,applyOp(Y.L,o.op),applyOp(Y.R,o.op));
+        if(!done){ symMsg('Richtig! Auf beiden Seiten '+opH(o.op)+' gerechnet. Und jetzt?','ok'); setTimeout(()=>{ if(!Y.solved) mcAsk(); },reduce?0:700); }
+      } else { btn.classList.add('wrong'); btn.disabled=true; symMsg(o.why,'bad'); }
+    });
+    box.appendChild(btn);
+  });
+}
+/* Selbst umformen */
+function symDo(){
+  if(Y.pending||Y.solved) return;
+  let op; try{op=parseOpS($('symOp').value);}catch(e){symMsg(esc(e.message),'bad');return;}
+  if(!op){symMsg('Schreibe zuerst eine Umformung hinter den Strich, zum Beispiel −5 oder :3.','');$('symOp').focus();return;}
+  Y.pending={op,nL:applyOp(Y.L,op),nR:applyOp(Y.R,op)}; Y.tries=0;
+  $('selfTask').innerHTML=eqH(Y.L,Y.R)+' &nbsp;<span class="o">| '+opH(op)+'</span>';
+  $('selfIn').value=''; $('selfShow').hidden=true; $('selfBox').hidden=false;
+  $('symOp').disabled=true; $('symGo').disabled=true;
+  symMsg('Rechne jetzt beide Seiten aus und schreibe die neue Gleichung auf.',''); $('selfIn').focus();
+}
+function symDiag(got,want,old,op){
+  if(leq(got,old)) return 'Hast du dort die Umformung vergessen?';
+  const opp={add:'sub',sub:'add',mul:'div',div:'mul'}[op.type];
+  if(leq(got,applyOp(old,{type:opp,v:op.v}))) return 'Achte auf das Rechenzeichen: Du hast genau andersherum gerechnet.';
+  if(op.type==='mul'||op.type==='div'){
+    const onlyX={a:applyOp({a:old.a,b:F(0)},op).a,b:old.b}, onlyB={a:old.a,b:applyOp({a:F(0),b:old.b},op).b};
+    if(leq(got,onlyX)||leq(got,onlyB)) return 'Du hast nur einen Teil der Seite umgeformt. Bei '+opH(op)+' wird <b>jeder</b> Summand mitgerechnet.';
+  }
+  if(feq(got.a,want.a)) return 'Der x-Teil stimmt, prüfe die Zahl ohne x.';
+  if(feq(got.b,want.b)) return 'Die Zahl stimmt, prüfe den x-Teil.';
+  if(feq(got.a,fneg(want.a))||feq(got.b,fneg(want.b))) return 'Achte auf die Vorzeichen.';
+  return 'Rechne noch einmal in Ruhe nach.';
+}
+function selfCheck(){
+  const P2=Y.pending; if(!P2) return;
+  let e; try{e=parseEqS($('selfIn').value);}catch(err){symMsg(esc(err.message),'bad');return;}
+  let ok=leq(e.L,P2.nL)&&leq(e.R,P2.nR), sw=!ok&&leq(e.L,P2.nR)&&leq(e.R,P2.nL);
+  if(ok||sw){ selfClose(); const done=symCommit(P2.op,P2.nL,P2.nR); if(!done) symMsg('Richtig gerechnet!'+(sw?' (Du hast dabei die Seiten getauscht.)':'')+' Was rechnest du als Nächstes?','ok'); return; }
+  Y.tries++;
+  const m=[];
+  if(leq(e.L,P2.nL)) m.push('Die linke Seite stimmt.'); else m.push('Die <b>linke Seite</b> stimmt nicht. '+symDiag(e.L,P2.nL,Y.L,P2.op));
+  if(leq(e.R,P2.nR)) m.push('Die rechte Seite stimmt.'); else m.push('Die <b>rechte Seite</b> stimmt nicht. '+symDiag(e.R,P2.nR,Y.R,P2.op));
+  symMsg(m.join(' '),'bad');
+  if(Y.tries>=2) $('selfShow').hidden=false;
+}
+function selfClose(){ Y.pending=null; $('selfBox').hidden=true; $('symOp').disabled=false; $('symGo').disabled=false; $('symOp').value=''; }
+function selfShow(){ const P2=Y.pending; selfClose(); const done=symCommit(P2.op,P2.nL,P2.nR); if(!done) symMsg('So lautet die neue Gleichung: '+eqH(P2.nL,P2.nR)+'. Vergleiche mit deiner Rechnung.','warn'); }
+function symHintText(){
+  const b=bestOp(Y.L,Y.R), L=Y.L, R=Y.R;
+  let g;
+  if(!fz(L.a)&&!fz(R.a)) g='x steht auf beiden Seiten. Bringe zuerst alle x auf eine Seite.';
+  else if(!fz((fz(L.a)?R:L).b)) g='Neben dem x-Term steht noch eine Zahl. Bringe sie mit der Gegenrechnung auf die andere Seite.';
+  else g='Jetzt steht nur noch ein x-Term da. Teile durch die Zahl vor dem x.';
+  if(Y.hint===0){ Y.hint=1; return g+' <span style="color:var(--muted)">(Noch ein Klick auf „Tipp“ verrät mehr.)</span>'; }
+  return g+' Rechne <b>| '+opH(b.op)+'</b>.';
+}
+/* Fehlerdetektiv */
+let E=null;
+function errNew(){
+  let a,b,c,d;
+  for(let t=0;t<500;t++){ const x=nz(-6,7); a=nz(-7,9); c=nz(-7,9); b=nz(-12,12); if(a===c||Math.abs(a-c)<2||a+c===0||a+c===a-c) continue; d=(a-c)*x+b; if(d===0||d===b||Math.abs(d)>40) continue; break; }
+  const ops=[{type:'sub',v:{a:F(c),b:F(0)}}];
+  let st={L:Lin(a,b),R:Lin(c,d)};
+  const kind=rnd(1,3);
+  const lines=[{L:st.L,R:st.R,op:null}];
+  let wrongIdx=kind, correctLine=null, why='';
+  // Schritt 1: −cx
+  let n1={L:applyOp(st.L,ops[0]),R:applyOp(st.R,ops[0])};
+  if(kind===1){ correctLine=n1; n1={L:{a:F(a+c),b:F(b)},R:n1.R}; why='Bei <b>| '+opH(ops[0])+'</b> wird links '+linH({a:F(c),b:F(0)})+' <b>abgezogen</b>, nicht addiert. Richtig wäre: '; }
+  lines[0].op=opH(ops[0]); lines.push({L:n1.L,R:n1.R,op:null});
+  // Schritt 2: Zahl wegschaffen
+  const bb=n1.L.b, op2={type:bb.n>0?'sub':'add',v:{a:F(0),b:bb.n>0?bb:fneg(bb)}};
+  let n2={L:applyOp(n1.L,op2),R:applyOp(n1.R,op2)};
+  if(kind===2){ correctLine=n2; n2={L:n2.L,R:applyOp(n1.R,{type:op2.type==='sub'?'add':'sub',v:op2.v})}; why='Bei <b>| '+opH(op2)+'</b> muss auch rechts '+opH(op2)+' gerechnet werden. Hier wurde rechts genau andersherum gerechnet. Richtig wäre: '; }
+  lines[1].op=opH(op2); lines.push({L:n2.L,R:n2.R,op:null});
+  // Schritt 3: teilen
+  const op3={type:'div',v:{a:F(0),b:n2.L.a}};
+  let n3={L:applyOp(n2.L,op3),R:applyOp(n2.R,op3)};
+  if(kind===3){ correctLine=n3; n3={L:n3.L,R:{a:F(0),b:fneg(n3.R.b)}}; why='Bei <b>| '+opH(op3)+'</b> stimmt das Vorzeichen nicht. Richtig wäre: '; }
+  lines[2].op=opH(op3); lines.push({L:n3.L,R:n3.R,op:null});
+  E={lines,wrongIdx,correctLine,why,found:false};
+  $('symLbl').textContent='Wo steckt der Fehler?';
+  $('symEq').innerHTML=eqH(lines[0].L,lines[0].R);
+  const box=$('errList'); box.innerHTML='';
+  lines.forEach((ln,i)=>{
+    const b=document.createElement(i===0?'div':'button');
+    b.className='errrow'+(i===0?' first':'');
+    b.innerHTML='<span class="l">'+linH(ln.L)+'</span><span>=</span><span>'+linH(ln.R)+'</span><span class="op">'+(ln.op?'| '+ln.op:'')+'</span>';
+    if(i>0){ b.setAttribute('aria-label','Zeile '+(i+1)+': '+b.textContent); b.addEventListener('click',()=>errPick(i,b)); }
+    box.appendChild(b);
+  });
+  symMsg('Prüfe Zeile für Zeile: Ist die Umformung richtig ausgerechnet?','');
+}
+function errPick(i,btn){
+  if(E.found) return;
+  if(i===E.wrongIdx){
+    E.found=true; btn.classList.add('bad');
+    $('errList').querySelectorAll('button').forEach(b=>b.disabled=true);
+    markGoal('solved');
+    symMsg('Gefunden! '+E.why+'<b>'+eqH(E.correctLine.L,E.correctLine.R)+'</b>.'+(E.wrongIdx<3?' Alle Zeilen danach sind dadurch auch falsch.':''),'ok');
+    $('symNext').hidden=false; $('symNext').textContent=P.done[station().id]?'Noch ein Rechenweg':'Nächster Rechenweg';
+  } else { btn.classList.add('fine'); btn.disabled=true; symMsg('Diese Zeile folgt richtig aus der Zeile davor. Der Fehler steckt woanders.','warn'); }
+}
+
+/* ---------- Seitenleiste & Auftrag ---------- */
+const LOCK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>';
+function renderStations(){
+  const ol=$('stations'); ol.innerHTML='';
+  ST.forEach((st,i)=>{
+    const li=document.createElement('li');
+    const b=document.createElement('button');
+    b.className='st'+(P.done[st.id]?' done':''); b.setAttribute('data-lv',st.lv);
+    if(i===cur) b.setAttribute('aria-current','step');
+    const locked=i>P.unlocked; b.disabled=locked;
+    b.innerHTML='<span class="num">'+(P.done[st.id]?'✓':(locked?LOCK:i+1))+'</span><span class="tx"><b>'+st.title+'</b><small>'+st.level+' · '+st.short+'</small></span>';
+    if(locked) b.setAttribute('aria-label','Station '+(i+1)+': '+st.title+', noch gesperrt');
+    b.addEventListener('click',()=>openStation(i));
+    li.appendChild(b); ol.appendChild(li);
+  });
+  const done=ST.filter(s=>P.done[s.id]).length;
+  $('stat').innerHTML='Geschafft: <b>'+done+'</b> von <b>'+ST.length+'</b> Stationen';
+}
+function renderRules(){
+  const rs=ST.filter(s=>s.rule&&P.done[s.id]);
+  $('myRules').innerHTML=rs.length?rs.map(s=>'<div class="rule"><b>'+s.rule.t+'</b><div>'+s.rule.x+'</div></div>').join(''):'<p class="hint">Hier sammelst du die Regeln, die du an den Stationen entdeckst.</p>';
+}
+function renderMission(){
+  const st=station(), done=!!P.done[st.id];
+  $('mKicker').textContent='Station '+(cur+1)+' von '+ST.length;
+  $('mTitle').textContent=st.title;
+  $('mLevel').textContent=st.level;
+  $('mIntro').innerHTML=st.intro;
+  $('mGoals').innerHTML=st.goals.map(g=>{
+    const met=done||isMet(g[0]);
+    const cnt=st.need?'<span class="cnt">'+Math.min(st.need,P.counts[st.id]||0)+' / '+st.need+'</span>':'';
+    return '<li class="'+(met?'met':'')+'"><span class="ck" aria-hidden="true">'+(met?'✓':'')+'</span><span class="t">'+g[1]+'</span>'+cnt+'</li>';
+  }).join('');
+  if(!done&&!(st.question&&allGoalsMet())) $('mQuestion').hidden=true;
+  $('mRule').hidden=!(done&&st.rule);
+  if(done&&st.rule){ $('ruleTitle').textContent=st.rule.t; $('ruleText').innerHTML=st.rule.x; }
+  const last=cur===ST.length-1;
+  $('mNext').hidden=!done||last;
+  if(done&&!last) $('mNext').textContent='Weiter zu Station '+(cur+2)+': '+ST[cur+1].title+' →';
+  if(done&&st.question&&!(Q&&Q.id===st.id&&Q.answered)) $('mQuestion').hidden=true;
+  $('finish').hidden=!(P.finished&&last&&done);
+  if(P.finished) $('finishDate').textContent='Abgeschlossen am '+new Date(P.finished).toLocaleDateString('de-DE')+'.';
+}
+function renderAll(){ renderStations(); renderRules(); renderMission(); }
+
+/* ---------- Ereignisse ---------- */
+(function(){let h='';[-15,-10,-5,5,10,15].forEach(a=>{const r=(a-90)*Math.PI/180;h+='<line class="dialtick" x1="'+(300+42*Math.cos(r)).toFixed(1)+'" y1="'+(60+42*Math.sin(r)).toFixed(1)+'" x2="'+(300+50*Math.cos(r)).toFixed(1)+'" y2="'+(60+50*Math.sin(r)).toFixed(1)+'"/>';});$('ticks').innerHTML=h;})();
+[2,3,4,5,6].forEach(n=>{const b=document.createElement('button');b.className='btn';b.textContent=': '+n;b.setAttribute('aria-label','Beide Seiten in '+n+' gleiche Teile aufteilen');b.addEventListener('click',()=>divide(n));$('divRow').appendChild(b);});
+const svg=$('scale');
+svg.addEventListener('click',e=>{const g=e.target.closest('.item'); if(g) removeOne(g.dataset.side,g.dataset.kind);});
+svg.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const g=e.target.closest('.item'); if(g){e.preventDefault(); removeOne(g.dataset.side,g.dataset.kind);}});
+document.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>addOne(b.dataset.add,b.dataset.kind)));
+document.querySelectorAll('[data-rem]').forEach(b=>b.addEventListener('click',()=>removeOne(b.dataset.rem,b.dataset.kind)));
+document.querySelectorAll('[data-both]').forEach(b=>b.addEventListener('click',()=>both(b.dataset.both,+b.dataset.sign)));
+$('undo').addEventListener('click',undo);
+$('hintBtn').addEventListener('click',()=>{ if(lockedMsg()) return; say(nextHintText(false),balanced()?'':'bad'); });
+$('eqCheck').addEventListener('click',checkEq);
+$('eqIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();checkEq();}});
+$('eqShow').addEventListener('click',showEq);
+$('opGo').addEventListener('click',doOp);
+$('opIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doOp();}});
+function keypad(box,input,keys,spaced){
+  keys.forEach(k=>{const b=document.createElement('button');b.className='btn small';b.textContent=k;if(k==='⌫')b.setAttribute('aria-label','Löschen');
+    b.addEventListener('mousedown',e=>e.preventDefault());
+    b.addEventListener('click',()=>{const t=$(input);const st=t.selectionStart??t.value.length,en=t.selectionEnd??t.value.length;
+      if(k==='⌫'){const a=st===en?Math.max(0,st-1):st;t.value=t.value.slice(0,a)+t.value.slice(en);t.setSelectionRange(a,a);}
+      else{const ins=(spaced&&(k==='+'||k==='='))?' '+k+' ':k;t.value=t.value.slice(0,st)+ins+t.value.slice(en);t.setSelectionRange(st+ins.length,st+ins.length);}
+      t.focus();});
+    $(box).appendChild(b);});
+}
+keypad('eqKeys','eqIn',['x','+','=','0','1','2','3','4','5','6','7','8','9','⌫'],true);
+keypad('opKeys','opIn',['+','−',':','·','x','0','1','2','3','4','5','6','7','8','9','⌫'],false);
+$('newBtn').addEventListener('click',newTask);
+$('nextBtn').addEventListener('click',newTask);
+$('openBtn').addEventListener('click',()=>{S.reveal=!S.reveal;const p=$('probe');p.textContent=probeText();p.hidden=!S.reveal;render();});
+$('mNext').addEventListener('click',()=>openStation(cur+1));
+$('tCodeBtn').addEventListener('click',()=>{
+  if($('tCode').value.trim().toLowerCase()===TEACHER_CODE){ P.unlocked=ST.length-1; save(); renderAll(); $('tMsg').textContent='Alle Stationen sind freigeschaltet.'; }
+  else $('tMsg').textContent='Der Code stimmt nicht.';
+});
+$('resetBtn').addEventListener('click',()=>{
+  const b=$('resetBtn');
+  if(b.dataset.arm!=='1'){ b.dataset.arm='1'; b.textContent='Wirklich alles zurücksetzen?'; setTimeout(()=>{b.dataset.arm='';b.textContent='Fortschritt zurücksetzen';},4000); return; }
+  b.dataset.arm=''; b.textContent='Fortschritt zurücksetzen';
+  P={unlocked:0,done:{},counts:{},met:{},finished:null}; save(); openStation(0);
+});
+function probeText(){
+  const o=S.orig,x=S.xval,t=s=>{const p=[]; if(s.x) p.push(s.x===1?String(x):s.x+'·'+x); if(s.w) p.push(String(s.w)); return p.length?p.join(' + '):'0';};
+  const l=o.L.x*x+o.L.w, r=o.R.x*x+o.R.w;
+  return 'Probe: '+t(o.L)+' = '+t(o.R)+'  →  '+l+' = '+r+(l===r?'  ✓':'');
+}
+
+$('symGo').addEventListener('click',symDo);
+$('symOp').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();symDo();}});
+$('selfCheck').addEventListener('click',selfCheck);
+$('selfIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();selfCheck();}});
+$('selfShow').addEventListener('click',selfShow);
+$('selfCancel').addEventListener('click',()=>{selfClose();symMsg('Abgebrochen. Gib eine andere Umformung ein.','');});
+$('symNext').addEventListener('click',symStart);
+$('symHint').addEventListener('click',()=>{ if(station().kind==='err'||!Y||Y.solved) return; if(Y.pending){symMsg('Rechne zuerst deine Umformung aus.','');return;} symMsg(symHintText(),''); });
+(function(){const box=$('symKeys');['+','−','·',':','(',')','x','=','0','1','2','3','4','5','6','7','8','9','⌫'].forEach(k=>{const b=document.createElement('button');b.className='btn small';b.textContent=k;if(k==='⌫')b.setAttribute('aria-label','Löschen');
+  b.addEventListener('mousedown',e=>e.preventDefault());
+  b.addEventListener('click',()=>{const t=$('selfBox').hidden?$('symOp'):$('selfIn');if(t.disabled)return;const st=t.selectionStart??t.value.length,en=t.selectionEnd??t.value.length;
+    if(k==='⌫'){const a=st===en?Math.max(0,st-1):st;t.value=t.value.slice(0,a)+t.value.slice(en);t.setSelectionRange(a,a);}else{t.value=t.value.slice(0,st)+k+t.value.slice(en);t.setSelectionRange(st+k.length,st+k.length);}t.focus();});
+  box.appendChild(b);});})();
+openStation(Math.min(P.unlocked,ST.length-1));
+})();
+</script>
+
+</body></html>
