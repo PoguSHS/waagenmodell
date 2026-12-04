@@ -183,6 +183,11 @@ input.code{font:inherit;padding:6px 8px;border:1.5px solid var(--line);border-ra
 .fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:.72em;line-height:1.05;margin:0 .08em}
 .fr > span:first-child{border-bottom:1.5px solid currentColor;padding:0 .15em}
 .mcopts{flex-direction:row;flex-wrap:wrap}
+.curline{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.curline .bigeq{flex:0 1 auto;min-width:0}
+.opinline{flex:0 0 11em}
+#symBox.done .opinline,#symBox.done #symGo,#symBox.done .ophint,#symBox.done #symKeys{display:none}
+.opinline input{font-size:clamp(1.5rem,4vw,2.2rem)}
 .mcopt{font-family:var(--f-display);font-weight:600;font-size:1.4rem;min-width:7em;text-align:center}
 .mcopt[disabled]{cursor:default}
 .selfbox{border:2px solid var(--lv);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--lvsoft)}
@@ -372,13 +377,14 @@ button.errrow:hover{border-color:var(--lv)}
             <div class="opts mcopts" id="mcOpts"></div>
           </div>
           <div id="symBox" style="display:flex;flex-direction:column;gap:10px">
-            <div class="eqrow">
-              <div class="eqfield"><span class="bar">|</span><input id="symOp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="z. B. −5   +2x   :(−3)" aria-label="Umformung"></div>
+            <div class="curline">
+              <div class="bigeq" id="symEqLine"></div>
+              <div class="eqfield opinline"><span class="bar">|</span><input id="symOp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="−5" aria-label="Umformung"></div>
               <button class="btn primary" id="symGo">Umformen</button>
             </div>
+            <p class="hint ophint">Schreibe hinter den Strich, was du auf beiden Seiten rechnest, zum Beispiel −5, +2x oder :(−3).</p>
             <div class="selfbox" id="selfBox" hidden>
-              <span class="lbl">Deine Umformung</span>
-              <div class="m" id="selfTask" style="font-size:1.3rem"></div>
+              <div class="m" id="selfTask" hidden></div>
               <label for="selfIn"><b>Was kommt heraus?</b> Schreibe die neue Gleichung.</label>
               <div class="eqrow">
                 <div class="eqfield"><input id="selfIn" autocomplete="off" spellcheck="false" placeholder="z. B. 3x = 12" aria-label="Neue Gleichung"></div>
@@ -430,37 +436,37 @@ const ST=[
   goals:[['eq','Stelle für 2 Waagen die passende Gleichung auf.']]},
  {id:'s3',lv:'3',title:'Gleiches auf beiden Seiten',short:'Regel 1 entdecken',level:'Entdecken',kind:'guided',setup:true,
   intro:'Dein Ziel: Ein Päckchen soll allein auf einer Seite liegen. Dann siehst du, wie schwer es ist. Aber die Waage muss dabei im Gleichgewicht bleiben!',
-  tools:{side:1,both:1,undo:1,hint:1}, task:()=>({L:{x:1,w:3},R:{x:0,w:7},xval:4}),
-  goals:[['oneSide','Nimm nur auf einer Seite eine Kugel weg. Was passiert?'],['bothW','Nimm mit „Auf beiden Seiten gleichzeitig“ eine Kugel weg. Was passiert jetzt?'],['solved','Bringe das Päckchen allein auf eine Seite.']],
+  tools:{both:1,undo:1,hint:1}, task:()=>({L:{x:1,w:3},R:{x:0,w:7},xval:4}),
+  goals:[['bothW','Nimm mit „Auf beiden Seiten gleichzeitig“ eine Kugel weg. Was passiert mit der Waage?'],['solved','Bringe das Päckchen allein auf eine Seite.']],
   question:{q:'Welche Regel hast du entdeckt?',opts:['Ich darf auf einer Seite Kugeln wegnehmen, so viele ich will.','Wenn ich auf beiden Seiten gleich viel wegnehme, bleibt die Waage im Gleichgewicht.','Die Waage bleibt immer im Gleichgewicht.'],ok:1,
     why:'Richtig! Was du auf einer Seite machst, musst du auch auf der anderen Seite machen.',
-    no:['Dann kippt die Waage. Das hast du gerade ausprobiert.','Nein, sie kippt, wenn du nur eine Seite veränderst.']},
+    no:['Dann kippt die Waage. Das hast du in Station 1 ausprobiert.','Nein, sie kippt, wenn du nur eine Seite veränderst. Das hast du in Station 1 gesehen.']},
   rule:{t:'Regel 1: Auf beiden Seiten gleich viel wegnehmen oder dazulegen',x:'Die Waage bleibt im Gleichgewicht, wenn du auf <b>beiden</b> Seiten gleich viele Kugeln wegnimmst oder dazulegst. In der Gleichung schreibst du das hinter einen Strich:<div class="m">x + 3 = 7 &nbsp;<span class="o">| −3</span><br>x = 4</div>'}},
  {id:'s4',lv:'2',title:'Übung: Basis',short:'2 Aufgaben',level:'★ Basis',kind:'practice',setup:true,need:2,
   intro:'Löse 2 Aufgaben. Stelle zuerst die Gleichung auf. Dann bringe das Päckchen allein auf eine Seite, ohne dass die Waage kippt.',
-  tools:{side:1,both:1,undo:1,hint:1,newTask:1}, task:()=>gen(1),
+  tools:{both:1,undo:1,hint:1,newTask:1}, task:()=>gen(1),
   goals:[['solved','Löse 2 Aufgaben.']]},
  {id:'s5',lv:'3',title:'Gerecht aufteilen',short:'Regel 2 entdecken',level:'Entdecken',kind:'guided',setup:true,
   intro:'Jetzt liegen mehrere Päckchen allein auf einer Seite. Wie schwer ist ein einziges Päckchen? Probiere die Knöpfe „Beide Seiten gerecht aufteilen“ aus.',
-  tools:{side:1,both:1,div:1,undo:1,hint:1}, task:()=>({L:{x:3,w:0},R:{x:0,w:12},xval:4}),
+  tools:{both:1,div:1,undo:1,hint:1}, task:()=>({L:{x:3,w:0},R:{x:0,w:12},xval:4}),
   goals:[['divFail','Probiere eine Aufteilung, die nicht klappt. Warum klappt sie nicht?'],['div','Teile beide Seiten so auf, dass ein Päckchen allein liegt.']],
   question:{q:'3 Päckchen wiegen zusammen so viel wie 12 Kugeln. Wie findest du das Gewicht von einem Päckchen?',opts:['Ich rechne 12 − 3.','Ich teile beide Seiten durch 3.','Ich nehme 3 Kugeln weg.'],ok:1,
     why:'Genau! 12 : 3 = 4. Ein Päckchen wiegt 4.',no:['Dann nimmst du nur 3 Kugeln weg. Die Päckchen bleiben aber zu dritt.','Dann kippt die Waage, weil links nichts weggenommen wird.']},
   rule:{t:'Regel 2: Beide Seiten durch dieselbe Zahl teilen',x:'Liegen mehrere Päckchen allein auf einer Seite, teilst du <b>beide</b> Seiten durch die Anzahl der Päckchen:<div class="m">3x = 12 &nbsp;<span class="o">| :3</span><br>x = 4</div>'}},
  {id:'s6',lv:'2',title:'Übung: Mittel',short:'2 Aufgaben',level:'★★ Mittel',kind:'practice',setup:true,need:2,
   intro:'Löse 2 Aufgaben mit mehreren Päckchen. Du brauchst Regel 1 und Regel 2.',
-  tools:{side:1,both:1,div:1,undo:1,hint:1,newTask:1}, task:()=>gen(2),
+  tools:{both:1,div:1,undo:1,hint:1,newTask:1}, task:()=>gen(2),
   goals:[['solved','Löse 2 Aufgaben.']]},
  {id:'s7',lv:'3',title:'Päckchen auf beiden Seiten',short:'Regel 3 entdecken',level:'Entdecken',kind:'guided',setup:true,
   intro:'Jetzt liegen auf <b>beiden</b> Seiten Päckchen. Kugeln auf beiden Seiten wegnehmen kennst du schon. Geht das auch mit Päckchen?',
-  tools:{side:1,both:1,div:1,undo:1,hint:1}, task:()=>({L:{x:3,w:1},R:{x:1,w:7},xval:3}),
+  tools:{both:1,div:1,undo:1,hint:1}, task:()=>({L:{x:3,w:1},R:{x:1,w:7},xval:3}),
   goals:[['bothX','Nimm auf beiden Seiten gleichzeitig ein Päckchen weg.'],['solved','Finde heraus, wie schwer ein Päckchen ist.']],
   question:{q:'Warum darfst du auf beiden Seiten ein Päckchen wegnehmen?',opts:['Weil alle Päckchen gleich schwer sind.','Weil Päckchen nichts wiegen.','Das darf man eigentlich nicht.'],ok:0,
     why:'Richtig! Du weißt zwar nicht, wie schwer ein Päckchen ist. Aber links und rechts nimmst du genau gleich viel weg.',no:['Doch, sonst würde die Waage nicht kippen, wenn du nur auf einer Seite eins wegnimmst.','Doch: Die Waage ist danach immer noch im Gleichgewicht.']},
   rule:{t:'Regel 3: Auch x auf beiden Seiten wegnehmen',x:'Liegen auf beiden Seiten Päckchen, nimmst du auf beiden Seiten gleich viele weg:<div class="m">3x + 1 = x + 7 &nbsp;<span class="o">| −x</span><br>2x + 1 = 7</div>'}},
  {id:'s8',lv:'2',title:'Übung: Profi',short:'2 Aufgaben',level:'★★★ Profi',kind:'practice',setup:true,need:2,
   intro:'Löse 2 Profi-Aufgaben mit Päckchen auf beiden Seiten. Überlege dir vorher eine gute Reihenfolge.',
-  tools:{side:1,both:1,div:1,undo:1,hint:1,newTask:1}, task:()=>gen(rnd(3,4)),
+  tools:{both:1,div:1,undo:1,hint:1,newTask:1}, task:()=>gen(rnd(3,4)),
   goals:[['solved','Löse 2 Aufgaben.']]},
  {id:'s9',lv:'4',title:'Von der Waage zur Äquivalenzumformung',short:'Mit Schreibweise steuern',level:'Transfer',kind:'ops',setup:true,need:2,
   intro:'Jetzt gibt es keine Knöpfe mehr. Du steuerst die Waage nur noch mit der Schreibweise aus dem Mathe-Heft. Schreibe hinter den Strich, was auf beiden Seiten passieren soll, zum Beispiel <b>−3</b>, <b>−x</b> oder <b>:2</b>. Die Waage macht genau das.',
@@ -956,13 +962,15 @@ const isSolL=()=>fone(Y.L.a)&&fz(Y.L.b);
 function symStart(){
   const st=station();
   $('mcBox').hidden=st.kind!=='mc'; $('symBox').hidden=st.kind!=='sym'; $('errBox').hidden=st.kind!=='err';
-  $('symProtoCard').hidden=st.kind==='err'; $('symHint').hidden=st.kind==='err';
+  $('symProtoCard').hidden=st.kind==='err';
+  $('symBox').classList.remove('done');
+  $('symEq').hidden=st.kind==='sym'; $('symHint').hidden=st.kind==='err';
   $('symNext').hidden=true; $('selfBox').hidden=true; $('symOp').value=''; $('symOp').disabled=false; $('symGo').disabled=false;
   if(st.kind==='err'){ errNew(); return; }
   const g=st.kind==='mc'?symGen(Math.random()<.5?1:2):symGen(st.gen);
   Y={L:g.L,R:g.R,steps:[{L:g.L,R:g.R,op:null}],pending:null,tries:0,solved:false,hint:0};
   $('symLbl').textContent='Löse die Gleichung';
-  $('symEq').innerHTML=eqH(Y.L,Y.R);
+  $('symEq').innerHTML=eqH(Y.L,Y.R); $('symEqLine').innerHTML=eqH(Y.L,Y.R);
   symProto();
   if(st.kind==='mc'){ mcAsk(); symMsg('Welche Umformung bringt dich weiter?',''); }
   else symMsg('Was rechnest du auf beiden Seiten? Schreibe es hinter den Strich.','');
@@ -970,9 +978,10 @@ function symStart(){
 function symCommit(op,nL,nR){
   Y.steps[Y.steps.length-1].op=opH(op);
   Y.L=nL; Y.R=nR; Y.steps.push({L:nL,R:nR,op:null}); Y.hint=0;
-  $('symEq').innerHTML=eqH(Y.L,Y.R);
+  $('symEq').innerHTML=eqH(Y.L,Y.R); $('symEqLine').innerHTML=eqH(Y.L,Y.R);
   if(isSol(Y.L,Y.R)){
     Y.solved=true; symProto();
+    $('symBox').classList.add('done'); $('symHint').hidden=true;
     markGoal('solved');
     const st=station();
     symMsg('Gelöst! Die Lösung ist <b>x = '+linH(isSolL()?Y.R:Y.L)+'</b>.','ok');
